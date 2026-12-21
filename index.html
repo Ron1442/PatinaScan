@@ -133,7 +133,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <!-- 4 Result -->
 <section class="scr" id="s-res">
   <div class="hd"><button class="ic" data-go="home" data-al="back"><svg class="flip" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="rTitle"></h1></div>
-  <div class="tabs" role="tablist"><button role="tab" id="tabDmg" data-t="tabDamage"></button><button role="tab" id="tabReal" aria-selected="true" data-t="tabReal"></button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tabDmg" data-t="tabDamage"></button><button role="tab" id="tabReal" aria-selected="true" data-t="tabReal"></button><button role="tab" aria-selected="false" data-go="rep" data-t="di"></button></div>
   <div class="view"><canvas id="cv"></canvas><div id="tip" hidden></div><div class="vmsg" id="vmsg"></div><div class="chip" data-t="rotate"></div></div>
   <div class="pad" style="padding:14px 16px 0"><ul id="legend" hidden></ul></div>
   <div class="foot"><button class="btn" data-go="rep" data-t="toReport"></button></div>
@@ -189,7 +189,7 @@ function renderList(){
     b.innerHTML=`<svg class="thumb" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" fill="#DDE7E3"/><ellipse cx="28" cy="28" rx="15" ry="20" fill="#AF8C56"/></svg><div style="flex:1;min-width:0"><div class="t1"></div><div class="t2"></div></div>`;
     b.querySelector('.t1').textContent=p.name;b.querySelector('.t2').textContent=p.sub;el.appendChild(b)}
 }
-function openProject(id){setTimeout(renderTable);current=id==='sample'?{id:'sample',name:'Oval with Points'}:projects.find(p=>p.id===id);if(!current)return;$('#rTitle').textContent=current.name;go('res')}
+function openProject(id){setTab(false);setTimeout(renderTable);current=id==='sample'?{id:'sample',name:'Oval with Points'}:projects.find(p=>p.id===id);if(!current)return;$('#rTitle').textContent=current.name;go('res')}
 
 function addFiles(list){for(const f of list)if(f.type.startsWith('image/'))photos.push(f);
   const g=$('#pgrid');g.innerHTML='';photos.slice(0,11).forEach(f=>{const i=new Image();i.alt='';i.src=URL.createObjectURL(f);g.appendChild(i)});
@@ -236,7 +236,7 @@ let three=null;
 function setTab(dmg){$('#tabDmg').setAttribute('aria-selected',dmg);$('#tabReal').setAttribute('aria-selected',!dmg);$('#legend').hidden=!dmg;$('#tip').hidden=true;if(three)three.paint(dmg)}
 $('#tabDmg').onclick=()=>setTab(true);$('#tabReal').onclick=()=>setTab(false);
 async function show3D(){
-  setTab(false);const vm=$('#vmsg');
+  const vm=$('#vmsg');
   if(!current||current.id!=='sample'){vm.hidden=false;vm.textContent=t('noModel');if(three)three.mesh.visible=false;return}
   if(three){three.mesh.visible=true;vm.hidden=true;three.resize();return}
   vm.hidden=false;vm.textContent=t('loading');
