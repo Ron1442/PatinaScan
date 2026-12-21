@@ -53,7 +53,12 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex S
 .lang button[aria-pressed=true]{background:var(--pri);color:#fff}
 .view{margin:8px 16px 0;height:min(56vh,420px);border-radius:14px;background:#1F2624;position:relative;overflow:hidden}
 .view canvas{width:100%;height:100%;display:block;touch-action:none}
-.vmsg[hidden],#topNote[hidden]{display:none}
+#tip{position:absolute;transform:translate(-50%,calc(-100% - 10px));width:210px;background:#fff;color:#1F2624;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.4;pointer-events:none}#tip b{display:block;font-size:13px}#tip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px}
+#tip::after{content:'';position:absolute;top:100%;left:calc(50% + var(--dx,0px));margin-left:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}#tip.below{transform:translate(-50%,10px)}#tip.below::after{top:auto;bottom:100%;border:7px solid transparent;border-bottom-color:#fff;border-top:0}
+#tip[hidden]{display:none}#fig{display:block;width:100%;height:auto;background:#1F2624;border-radius:12px;margin-bottom:12px}#fig[hidden]{display:none}
+@media(min-width:800px){.app:has(#s-rep.on){max-width:960px}.repgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;direction:ltr}[dir=rtl] .repgrid>*{direction:rtl}#fig{order:2;max-height:calc(100vh - 90px)}}
+#legend{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.45}#legend li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #E2DDD2}#legend i{flex:none;width:16px;height:16px;border-radius:3px;margin-top:2px}#legend b{display:block}
+#legend[hidden],.vmsg[hidden],#topNote[hidden]{display:none}
 .vmsg{position:absolute;inset:0;display:grid;place-items:center;color:#cfd8d4;font-size:14px;text-align:center;padding:20px}
 .chip{position:absolute;inset-inline-start:12px;bottom:12px;background:rgba(255,255,255,.14);color:#F2F2F2;font-size:12px;padding:6px 10px;border-radius:8px}
 .tabs{display:flex;background:#E7E2D7;border-radius:10px;padding:3px;margin:0 16px}
@@ -129,18 +134,21 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <section class="scr" id="s-res">
   <div class="hd"><button class="ic" data-go="home" data-al="back"><svg class="flip" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="rTitle"></h1></div>
   <div class="tabs" role="tablist"><button role="tab" id="tabDmg" data-t="tabDamage"></button><button role="tab" id="tabReal" aria-selected="true" data-t="tabReal"></button></div>
-  <div class="view"><canvas id="cv"></canvas><div class="vmsg" id="vmsg"></div><div class="chip" data-t="rotate"></div></div>
-  <div class="pad" style="padding:14px 16px 0"><div class="note" id="dmgNote" hidden data-t="step2"></div></div>
+  <div class="view"><canvas id="cv"></canvas><div id="tip" hidden></div><div class="vmsg" id="vmsg"></div><div class="chip" data-t="rotate"></div></div>
+  <div class="pad" style="padding:14px 16px 0"><ul id="legend" hidden></ul></div>
   <div class="foot"><button class="btn" data-go="rep" data-t="toReport"></button></div>
 </section>
 
 <!-- 5 Report -->
 <section class="scr" id="s-rep">
   <div class="hd"><button class="ic" data-go="res" data-al="back"><svg class="flip" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="di"></h1></div>
-  <div class="pad" style="padding:0 16px">
+  <div class="pad repgrid" style="padding:0 16px">
+    <svg id="fig" viewBox="0 -44 400 617" role="img"></svg>
+    <div>
     <div class="big"><div><div style="font-size:13px;opacity:.85" data-t="overall"></div><div style="font-size:34px;font-weight:600" id="alt" dir="ltr">—</div></div><div style="text-align:end;font-size:13px;opacity:.9"><span data-t="area"></span><br><b id="area" dir="ltr">— m²</b></div></div>
     <table><thead><tr><th scope="col" data-t="cls"></th><th scope="col" class="num" data-t="pct"></th></tr></thead><tbody id="ctab"></tbody></table>
     <div class="note" id="topNote" data-t="topNote"></div>
+    </div>
   </div>
   <div class="foot"><button class="btn" disabled data-t="pdf"></button></div>
 </section>
@@ -150,9 +158,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const T={
-en:{homeTitle:'Map the damage on a bronze sculpture',homeSub:'Photograph it from all sides. The app builds the 3D model, finds five damage types and gives you the Damage Index.',newScan:'New scan',saved:'Saved projects',topNote:'The top of the statue was not photographed, so it is not included in the area or DI values. The bird droppings / salts value (2.4%) is an upper bound, because the model\'s precision for this class is low.',disclaimer:'Results are a visual survey of the surface, not a chemical analysis.',back:'Back',pname:'Project name',photos:'Photos',take:'Take photo',gallery:'Upload from gallery',height:'Object height (for real size)',heightHint:'Measure the tallest side with a ruler. Used to give areas in m².',card:'Colour card in photos',cardHint:'Found automatically. Without it, colours are not corrected.',check:'Check photos',photoCheck:'Photo check',usable:'usable',blurry:'blurry',dark:'too dark',addMore:'Add photos',continue:'Continue',processing:'Processing',noServer:'The analysis server is not connected yet (step 3 of the build). You can open the sample project to see the result screens.',openSample:'Open sample result (Oval with Points)',tabDamage:'Damage map',tabReal:'Real colours',rotate:'Drag to rotate · pinch to zoom',step2:'Damage colours and DI values are connected in step 2 of the build.',toReport:'DI table and report',di:'Damage Index',overall:'Altered surface',area:'Surface measured',cls:'Class',pct:'Area %',pdf:'Download PDF report',loading:'Loading 3D model…',noModel:'No 3D model yet for this project.',fewPhotos:n=>`${n} photos. Fewer than 30 usually leaves gaps; aim for 50–150 all around, at 2–3 heights.`,flagged:'Photos with a red frame are blurry or too dark and will be left out.',nPhotos:n=>`${n} photos added`,pending:'waiting for photos',st:['Upload and photo check','Building 3D model','Classifying damage (5 classes)','Damage Index and report'],sample:'Sample',photosN:n=>`${n} photos`,classes:['Stable patina','Corrosion spots','Dark deposits','Worn / polished','Bird droppings / salts'],untitled:'Untitled scan'},
-ar:{homeTitle:'ارسم خريطة الضرر على منحوتة برونزية',homeSub:'صوّر المجسم من كل الجهات، والتطبيق يبني النموذج الثلاثي الأبعاد ويحدد خمس أنواع ضرر ويعطيك مؤشر الضرر.',newScan:'مسح جديد',saved:'المشاريع المحفوظة',topNote:'أعلى التمثال لم يُصوَّر، لذلك لا يدخل في المساحة ولا في قيم DI. نسبة فضلات الطيور والأملاح (2.4%) حد أعلى، لأن دقة النموذج في هذه الفئة منخفضة.',disclaimer:'النتائج مسح بصري للسطح، وليست تحليلًا كيميائيًا.',back:'رجوع',pname:'اسم المشروع',photos:'الصور',take:'صوّر',gallery:'ارفع من الاستوديو',height:'ارتفاع المجسم (للقياس الحقيقي)',heightHint:'قِس أطول جهة بالمسطرة. يُستخدم لحساب المساحات بالمتر المربع.',card:'كرت الألوان في الصور',cardHint:'يُكتشف تلقائيًا. بدونه لا تُصحَّح الألوان.',check:'افحص الصور',photoCheck:'فحص الصور',usable:'صالحة',blurry:'مهزوزة',dark:'مظلمة',addMore:'أضف صور',continue:'كمّل',processing:'المعالجة',noServer:'سيرفر التحليل غير موصول بعد (الخطوة 3 من البناء). تقدر تفتح المشروع التجريبي وتشوف شاشات النتيجة.',openSample:'افتح النتيجة التجريبية (Oval with Points)',tabDamage:'خريطة الضرر',tabReal:'الألوان الحقيقية',rotate:'اسحب للتدوير · قرّب بإصبعين',step2:'ألوان الضرر وقيم DI تنربط في الخطوة 2 من البناء.',toReport:'جدول DI والتقرير',di:'مؤشر الضرر',overall:'السطح المتغيّر',area:'المساحة المقاسة',cls:'الفئة',pct:'المساحة %',pdf:'حمّل تقرير PDF',loading:'جاري تحميل النموذج…',noModel:'لا يوجد نموذج ثلاثي الأبعاد لهذا المشروع بعد.',fewPhotos:n=>`${n} صورة. أقل من 30 غالبًا يترك فراغات؛ الأفضل 50–150 من كل الجهات وعلى 2–3 ارتفاعات.`,flagged:'الصور بالإطار الأحمر مهزوزة أو مظلمة وراح تُستبعد.',nPhotos:n=>`أُضيفت ${n} صورة`,pending:'بانتظار الصور',st:['رفع الصور وفحصها','بناء النموذج الثلاثي الأبعاد','تصنيف الضرر (5 فئات)','مؤشر الضرر والتقرير'],sample:'تجريبي',photosN:n=>`${n} صورة`,classes:['زنجار مستقر','بقع تآكل','ترسبات داكنة','متآكل / مصقول','فضلات طيور / أملاح'],untitled:'مسح بدون اسم'}};
-const COLORS=['#3B6FB6','#1F5E3B','#8CC084','#E08A2E','#C62828'];
+en:{homeTitle:'Map the damage on a bronze sculpture',homeSub:'Photograph it from all sides. The app builds the 3D model, finds five damage types and gives you the Damage Index.',newScan:'New scan',saved:'Saved projects',topNote:'The top of the statue was not photographed, so it is not included in the area or DI values. The bird droppings / salts value (2.4%) is an upper bound, because the model\'s precision for this class is low.',meaning:['Intact, even patina in the statue\'s general tone','Small (1–3 cm) raised beige to orange-brown spots, often with a darker rim','Matte deposits clearly darker than the patina, from dust and pollution','Patina removed by touch, showing lighter bare bronze','Bird droppings or salts: mostly white, irregular splashes or powder'],disclaimer:'Results are a visual survey of the surface, not a chemical analysis.',back:'Back',pname:'Project name',photos:'Photos',take:'Take photo',gallery:'Upload from gallery',height:'Object height (for real size)',heightHint:'Measure the tallest side with a ruler. Used to give areas in m².',card:'Colour card in photos',cardHint:'Found automatically. Without it, colours are not corrected.',check:'Check photos',photoCheck:'Photo check',usable:'usable',blurry:'blurry',dark:'too dark',addMore:'Add photos',continue:'Continue',processing:'Processing',noServer:'The analysis server is not connected yet (step 3 of the build). You can open the sample project to see the result screens.',openSample:'Open sample result (Oval with Points)',tabDamage:'Damage map',tabReal:'Real colours',rotate:'Drag to rotate · pinch to zoom',step2:'Damage colours and DI values are connected in step 2 of the build.',toReport:'DI table and report',di:'Damage Index',overall:'Altered surface',area:'Surface measured',cls:'Class',pct:'Area %',pdf:'Download PDF report',loading:'Loading 3D model…',noModel:'No 3D model yet for this project.',fewPhotos:n=>`${n} photos. Fewer than 30 usually leaves gaps; aim for 50–150 all around, at 2–3 heights.`,flagged:'Photos with a red frame are blurry or too dark and will be left out.',nPhotos:n=>`${n} photos added`,pending:'waiting for photos',st:['Upload and photo check','Building 3D model','Classifying damage (5 classes)','Damage Index and report'],sample:'Sample',photosN:n=>`${n} photos`,classes:['Stable patina','Corrosion spots','Dark deposits','Worn / polished','Bird droppings / salts'],untitled:'Untitled scan'},
+ar:{homeTitle:'ارسم خريطة الضرر على منحوتة برونزية',homeSub:'صوّر المجسم من كل الجهات، والتطبيق يبني النموذج الثلاثي الأبعاد ويحدد خمس أنواع ضرر ويعطيك مؤشر الضرر.',newScan:'مسح جديد',saved:'المشاريع المحفوظة',topNote:'أعلى التمثال لم يُصوَّر، لذلك لا يدخل في المساحة ولا في قيم DI. نسبة فضلات الطيور والأملاح (2.4%) حد أعلى، لأن دقة النموذج في هذه الفئة منخفضة.',meaning:['زنجار سليم ومتجانس بلون التمثال العام','بقع صغيرة (1–3 سم) بارزة، بيج إلى بني برتقالي، وغالبًا لها حافة أغمق','ترسبات مطفية أغمق بوضوح من الزنجار، من الغبار والتلوث','أماكن زال عنها الزنجار من اللمس، وظهر البرونز الأفتح','فضلات طيور أو أملاح: غالبًا بيضاء، على شكل بقع غير منتظمة أو مسحوق'],disclaimer:'النتائج مسح بصري للسطح، وليست تحليلًا كيميائيًا.',back:'رجوع',pname:'اسم المشروع',photos:'الصور',take:'صوّر',gallery:'ارفع من الاستوديو',height:'ارتفاع المجسم (للقياس الحقيقي)',heightHint:'قِس أطول جهة بالمسطرة. يُستخدم لحساب المساحات بالمتر المربع.',card:'كرت الألوان في الصور',cardHint:'يُكتشف تلقائيًا. بدونه لا تُصحَّح الألوان.',check:'افحص الصور',photoCheck:'فحص الصور',usable:'صالحة',blurry:'مهزوزة',dark:'مظلمة',addMore:'أضف صور',continue:'كمّل',processing:'المعالجة',noServer:'سيرفر التحليل غير موصول بعد (الخطوة 3 من البناء). تقدر تفتح المشروع التجريبي وتشوف شاشات النتيجة.',openSample:'افتح النتيجة التجريبية (Oval with Points)',tabDamage:'خريطة الضرر',tabReal:'الألوان الحقيقية',rotate:'اسحب للتدوير · قرّب بإصبعين',step2:'ألوان الضرر وقيم DI تنربط في الخطوة 2 من البناء.',toReport:'جدول DI والتقرير',di:'مؤشر الضرر',overall:'السطح المتغيّر',area:'المساحة المقاسة',cls:'الفئة',pct:'المساحة %',pdf:'حمّل تقرير PDF',loading:'جاري تحميل النموذج…',noModel:'لا يوجد نموذج ثلاثي الأبعاد لهذا المشروع بعد.',fewPhotos:n=>`${n} صورة. أقل من 30 غالبًا يترك فراغات؛ الأفضل 50–150 من كل الجهات وعلى 2–3 ارتفاعات.`,flagged:'الصور بالإطار الأحمر مهزوزة أو مظلمة وراح تُستبعد.',nPhotos:n=>`أُضيفت ${n} صورة`,pending:'بانتظار الصور',st:['رفع الصور وفحصها','بناء النموذج الثلاثي الأبعاد','تصنيف الضرر (5 فئات)','مؤشر الضرر والتقرير'],sample:'تجريبي',photosN:n=>`${n} صورة`,classes:['زنجار مستقر','بقع تآكل','ترسبات داكنة','متآكل / مصقول','فضلات طيور / أملاح'],untitled:'مسح بدون اسم'}};
+const COLORS=['#0000FF','#00BB43','#7CFF00','#FFC200','#FF0200'];
 let L='en';try{L=localStorage.getItem('ps-lang')||'en'}catch(e){}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const t=(k,...a)=>{const v=T[L][k];return typeof v==='function'?v(...a):v};
@@ -216,11 +224,16 @@ $('#contBtn').onclick=()=>{
   projects.unshift(p);saveP();renderList();window._stage=1;renderSteps(1);$('#srvNote').hidden=false};
 
 const DI=[52.46,0.90,27.62,16.64,2.38];
-function renderTable(){$('#alt').textContent=current&&current.id==='sample'?'47.5%':'—';$('#topNote').hidden=!(current&&current.id==='sample');$('#area').textContent=current&&current.id==='sample'?'27.10 m²':'— m²';$('#ctab').innerHTML=t('classes').map((c,i)=>`<tr><td><span class="sw" style="background:${COLORS[i]}"></span>${c}</td><td class="num">${current&&current.id==='sample'?DI[i].toFixed(2):'—'}</td></tr>`).join('')}
+// front view of the damage map; [class, label centre x, y, point x, y]
+const MARKS=[[2,70,-22,178,111],[4,200,-22,249,62],[0,330,-22,303,227],[3,110,551,190,386],[1,300,551,376,482]];
+function renderFig(){const f=$('#fig');f.toggleAttribute('hidden',!(current&&current.id==='sample'));f.setAttribute('aria-label',t('classes').join(', '));
+  f.innerHTML='<image href="dmgview.png" width="400" height="529"/>'+MARKS.map(([k,x,y,px,py])=>{const d=`M${x} ${y<0?y+13:y-13}L${px} ${py}`;
+    return `<path d="${d}" stroke="#000" stroke-width="4"/><path d="${d}" stroke="#fff" stroke-width="1.6"/><circle cx="${px}" cy="${py}" r="5" fill="${COLORS[k]}" stroke="#fff" stroke-width="2"/><rect x="${x-64}" y="${y-13}" width="128" height="26" rx="6" fill="#fff"/><rect x="${L==='ar'?x+50:x-60}" y="${y-5}" width="10" height="10" fill="${COLORS[k]}"/><text x="${L==='ar'?x-6:x+6}" y="${y+4}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1F2624">${t('classes')[k]}</text>`}).join('')}
+function renderTable(){renderFig();$('#legend').innerHTML=t('classes').map((c,i)=>`<li><i style="background:${COLORS[i]}"></i><span><b>${c}</b>${t('meaning')[i]}</span></li>`).join('');$('#alt').textContent=current&&current.id==='sample'?'47.5%':'—';$('#topNote').hidden=!(current&&current.id==='sample');$('#area').textContent=current&&current.id==='sample'?'27.10 m²':'— m²';$('#ctab').innerHTML=t('classes').map((c,i)=>`<tr><td><span class="sw" style="background:${COLORS[i]}"></span>${c}</td><td class="num">${current&&current.id==='sample'?DI[i].toFixed(2):'—'}</td></tr>`).join('')}
 
 // 3D viewer
 let three=null;
-function setTab(dmg){$('#tabDmg').setAttribute('aria-selected',dmg);$('#tabReal').setAttribute('aria-selected',!dmg);$('#dmgNote').hidden=true;if(three)three.paint(dmg)}
+function setTab(dmg){$('#tabDmg').setAttribute('aria-selected',dmg);$('#tabReal').setAttribute('aria-selected',!dmg);$('#legend').hidden=!dmg;$('#tip').hidden=true;if(three)three.paint(dmg)}
 $('#tabDmg').onclick=()=>setTab(true);$('#tabReal').onclick=()=>setTab(false);
 async function show3D(){
   setTab(false);const vm=$('#vmsg');
@@ -238,10 +251,27 @@ async function show3D(){
     const cam=new THREE.PerspectiveCamera(40,1,0.05,100);cam.position.set(0,2.2,6.5);
     s.add(new THREE.HemisphereLight(0xffffff,0x444444,0.9));const dl=new THREE.DirectionalLight(0xffffff,0.5);dl.position.set(3,6,4);s.add(dl);
     const colReal=g.attributes.color,colDmg=new THREE.BufferAttribute(new Uint8Array(d),3,true);
-    const mesh=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true}));s.add(mesh);
-    const ctl=new THREE.OrbitControls(cam,r.domElement);ctl.target.set(0,1.7,0);ctl.enableDamping=true;ctl.update();
+    const lit=new THREE.MeshLambertMaterial({vertexColors:true}),flat=new THREE.MeshBasicMaterial({vertexColors:true});const mesh=new THREE.Mesh(g,lit);s.add(mesh);
+    const ctl=new THREE.OrbitControls(cam,r.domElement);
+    // tap (not a drag) on the damage map names the class under the finger
+    const ray=new THREE.Raycaster(),tip=$('#tip'),dc=new Uint8Array(d);let down=null;
+    cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];tip.hidden=true});
+    cv.addEventListener('wheel',()=>{tip.hidden=true});
+    cv.addEventListener('pointerup',e=>{
+      if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||$('#tabDmg').getAttribute('aria-selected')!=='true')return;
+      const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+      ray.setFromCamera(new THREE.Vector2(x/b.width*2-1,1-y/b.height*2),cam);
+      const h=ray.intersectObject(mesh)[0];if(!h)return;
+      const P=g.attributes.position,v=new THREE.Vector3();
+      const n=[h.face.a,h.face.b,h.face.c].sort((i,j)=>v.fromBufferAttribute(P,i).distanceTo(h.point)-v.fromBufferAttribute(P,j).distanceTo(h.point))[0];
+      const hex='#'+[0,1,2].map(j=>dc[3*n+j].toString(16).padStart(2,'0')).join('').toUpperCase(),k=COLORS.indexOf(hex);if(k<0)return;
+      tip.innerHTML=`<b><i style="background:${COLORS[k]}"></i>${t('classes')[k]}</b>${t('meaning')[k]}`;
+      const vx=x+cv.offsetLeft,left=Math.min(Math.max(vx,113),cv.parentElement.clientWidth-113);
+      tip.style.left=left+'px';tip.style.top=y+cv.offsetTop+'px';tip.style.setProperty('--dx',(vx-left)+'px');
+      tip.hidden=false;tip.classList.remove('below');tip.classList.toggle('below',y<tip.offsetHeight+16);
+    });ctl.target.set(0,1.7,0);ctl.enableDamping=true;ctl.update();
     const resize=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
-    addEventListener('resize',resize);three={mesh,resize,paint:dmg=>g.setAttribute('color',dmg?colDmg:colReal)};three.paint($('#tabDmg').getAttribute('aria-selected')==='true');resize();vm.hidden=true;
+    addEventListener('resize',resize);three={mesh,resize,paint:dmg=>{g.setAttribute('color',dmg?colDmg:colReal);mesh.material=dmg?flat:lit}};three.paint($('#tabDmg').getAttribute('aria-selected')==='true');resize();vm.hidden=true;
     (function a(){requestAnimationFrame(a);if(!$('#s-res').classList.contains('on'))return;ctl.update();r.render(s,cam)})();
   }catch(e){vm.hidden=false;vm.textContent='Could not load the model: '+e.message}
 }
