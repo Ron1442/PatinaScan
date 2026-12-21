@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#23443E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PatinaScan">
+<title>PatinaScan</title>
+<meta name="claude:search" content="A bilingual English and Arabic mobile web app prototype for surveying damage on bronze sculptures. You add photos, it checks them for blur and darkness, and shows a rotatable 3D model and a damage index table. Phone app screens in a muted green and sand palette.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5/600.css">
+<style>
+:root{--bg:#F6F4EF;--ink:#1E2B28;--muted:#4F5B57;--line:#E2DED4;--line2:#C9C3B6;--pri:#23443E;--warn:#8A5A12;--alert:#C2410C}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans','IBM Plex Sans Arabic',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+[dir=rtl] body{font-family:'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.scr{display:none;flex:1;flex-direction:column}
+.scr.on{display:flex}
+.hd{display:flex;align-items:center;gap:8px;padding:16px 16px 8px}
+.hd h1{margin:0;font-size:20px;font-weight:600;flex:1}
+.ic{width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:10px;color:var(--pri);cursor:pointer}
+[dir=rtl] .flip{transform:scaleX(-1)}
+.pad{padding:0 24px;display:flex;flex-direction:column;gap:16px}
+.foot{margin-top:auto;padding:16px 24px 24px;display:flex;flex-direction:column;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:12px;border:0;background:var(--pri);color:#fff;font:600 16px inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn.sec{background:#fff;color:var(--pri);border:1px solid var(--pri)}
+.btn.soft{background:#E7E2D7;color:var(--pri)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{height:48px;font-size:14px;flex:1}
+.l{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.in{display:flex;align-items:center;border:1px solid var(--line2);border-radius:10px;background:#fff;height:48px;padding:0 14px}
+.in input{flex:1;min-width:0;border:0;outline:0;font:15px inherit;font-family:inherit;background:transparent;color:var(--ink)}
+.in:focus-within{border-color:var(--pri);box-shadow:0 0 0 2px #23443E33}
+.hint{font-size:12px;color:#5E6864;margin-top:6px;line-height:1.45}
+.row{display:flex;gap:10px}
+.item{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;text-align:start;font-family:inherit;color:var(--ink);cursor:pointer}
+.thumb{width:56px;height:56px;border-radius:8px;background:#DDE7E3;flex:none;object-fit:cover}
+.t1{font-weight:600;font-size:15px}.t2{font-size:13px;color:#5E6864;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+.st b{display:block;font-size:22px;font-weight:600}.st span{font-size:12px;color:var(--muted)}
+.warn b{color:var(--warn)}
+.bad{position:relative}.bad::after{content:'';position:absolute;inset:0;border:3px solid var(--alert);border-radius:6px}
+.note{background:#FBF3E6;border:1px solid #EBD3A8;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;color:#5A3E0E}
+.lang{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--pri);font:600 13px inherit;font-family:inherit;padding:8px 12px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--pri);color:#fff}
+.view{margin:8px 16px 0;height:min(56vh,420px);border-radius:14px;background:#1F2624;position:relative;overflow:hidden}
+.view canvas{width:100%;height:100%;display:block;touch-action:none}
+.vmsg[hidden],#topNote[hidden]{display:none}
+.vmsg{position:absolute;inset:0;display:grid;place-items:center;color:#cfd8d4;font-size:14px;text-align:center;padding:20px}
+.chip{position:absolute;inset-inline-start:12px;bottom:12px;background:rgba(255,255,255,.14);color:#F2F2F2;font-size:12px;padding:6px 10px;border-radius:8px}
+.tabs{display:flex;background:#E7E2D7;border-radius:10px;padding:3px;margin:0 16px}
+.tabs button{flex:1;height:40px;border:0;border-radius:8px;background:transparent;font:600 14px inherit;font-family:inherit;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:12px}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start}th{font-size:12px;color:var(--muted)}
+.num{text-align:end}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px}
+.big{background:var(--pri);color:#fff;border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.steps{list-style:none;margin:0;padding:0}.steps li{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px;font-weight:600}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);flex:none}.dot.ok{background:var(--pri);border-color:var(--pri)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- 1 Home -->
+<section class="scr on" id="s-home">
+  <div class="hd" style="padding-top:24px">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="15" cy="15" rx="11" ry="13" fill="none" stroke="#23443E" stroke-width="2.2"/><path d="M10 9 Q15 15 10 21 M20 9 Q15 15 20 21" fill="none" stroke="#AF8C56" stroke-width="2"/></svg>
+    <h1 style="font-size:18px">PatinaScan</h1>
+    <div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="ar">عربي</button></div>
+  </div>
+  <div class="pad" style="padding-top:8px">
+    <div><h2 style="margin:0 0 8px;font-size:28px;line-height:1.2" data-t="homeTitle"></h2>
+    <p style="margin:0;font-size:15px;line-height:1.5;color:var(--muted)" data-t="homeSub"></p></div>
+    <button class="btn" data-go="new"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-t="newScan"></span></button>
+    <h3 style="margin:16px 0 0;font-size:17px" data-t="saved"></h3>
+    <div id="plist" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+  <p class="hint" style="margin-top:auto;padding:16px 24px 24px" data-t="disclaimer"></p>
+</section>
+
+<!-- 2 New scan -->
+<section class="scr" id="s-new">
+  <div class="hd"><button class="ic" data-go="home" data-al="back"><svg class="flip" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="newScan"></h1></div>
+  <div class="pad">
+    <div><label class="l" for="pname" data-t="pname"></label><div class="in"><input id="pname" autocomplete="off"></div></div>
+    <div>
+      <div class="l" data-t="photos"></div>
+      <div class="row">
+        <label class="btn sm" style="height:72px;flex-direction:column;gap:4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-t="take"></span><input class="sr" type="file" accept="image/*" capture="environment" id="cam"></label>
+        <label class="btn sm sec" style="height:72px;flex-direction:column;gap:4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg><span data-t="gallery"></span><input class="sr" type="file" accept="image/*" multiple id="gal"></label>
+      </div>
+      <div class="grid" id="pgrid" style="margin-top:10px"></div>
+      <div class="hint" id="pcount"></div>
+    </div>
+    <div><label class="l" for="ph" data-t="height"></label><div class="in"><input id="ph" inputmode="decimal" placeholder="14.5"><span style="font-size:14px;color:#5E6864">cm</span></div><div class="hint" data-t="heightHint"></div></div>
+    <label class="item" style="cursor:pointer"><div style="flex:1"><div class="t1" style="font-size:14px" data-t="card"></div><div class="t2" style="font-size:12px" data-t="cardHint"></div></div><input type="checkbox" id="pcard" checked style="width:22px;height:22px;accent-color:#23443E"></label>
+  </div>
+  <div class="foot"><button class="btn" id="startBtn" disabled data-t="check"></button></div>
+</section>
+
+<!-- 3 Photo check -->
+<section class="scr" id="s-check">
+  <div class="hd"><button class="ic" data-go="new" data-al="back"><svg class="flip" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="photoCheck"></h1></div>
+  <div class="pad">
+    <div class="stats"><div class="st"><b id="nOk">0</b><span data-t="usable"></span></div><div class="st warn"><b id="nBlur">0</b><span data-t="blurry"></span></div><div class="st warn"><b id="nDark">0</b><span data-t="dark"></span></div></div>
+    <div id="qmsg" class="note" hidden></div>
+    <div class="grid" id="qgrid"></div>
+    <div class="row"><button class="btn sm sec" data-go="new" data-t="addMore"></button><button class="btn sm" id="contBtn" data-t="continue"></button></div>
+    <h3 style="margin:8px 0 0;font-size:16px" data-t="processing"></h3>
+    <ol class="steps" id="steps"></ol>
+    <div class="note" id="srvNote" hidden data-t="noServer"></div>
+  </div>
+  <div class="foot"><button class="btn soft" data-open="sample" data-t="openSample"></button></div>
+</section>
+
+<!-- 4 Result -->
+<section class="scr" id="s-res">
+  <div class="hd"><button class="ic" data-go="home" data-al="back"><svg class="flip" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="rTitle"></h1></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tabDmg" data-t="tabDamage"></button><button role="tab" id="tabReal" aria-selected="true" data-t="tabReal"></button></div>
+  <div class="view"><canvas id="cv"></canvas><div class="vmsg" id="vmsg"></div><div class="chip" data-t="rotate"></div></div>
+  <div class="pad" style="padding:14px 16px 0"><div class="note" id="dmgNote" hidden data-t="step2"></div></div>
+  <div class="foot"><button class="btn" data-go="rep" data-t="toReport"></button></div>
+</section>
+
+<!-- 5 Report -->
+<section class="scr" id="s-rep">
+  <div class="hd"><button class="ic" data-go="res" data-al="back"><svg class="flip" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="di"></h1></div>
+  <div class="pad" style="padding:0 16px">
+    <div class="big"><div><div style="font-size:13px;opacity:.85" data-t="overall"></div><div style="font-size:34px;font-weight:600" id="alt" dir="ltr">—</div></div><div style="text-align:end;font-size:13px;opacity:.9"><span data-t="area"></span><br><b id="area" dir="ltr">— m²</b></div></div>
+    <table><thead><tr><th scope="col" data-t="cls"></th><th scope="col" class="num" data-t="pct"></th></tr></thead><tbody id="ctab"></tbody></table>
+    <div class="note" id="topNote" data-t="topNote"></div>
+  </div>
+  <div class="foot"><button class="btn" disabled data-t="pdf"></button></div>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const T={
+en:{homeTitle:'Map the damage on a bronze sculpture',homeSub:'Photograph it from all sides. The app builds the 3D model, finds five damage types and gives you the Damage Index.',newScan:'New scan',saved:'Saved projects',topNote:'The top of the statue was not photographed, so it is not included in the area or DI values. The bird droppings / salts value (2.4%) is an upper bound, because the model\'s precision for this class is low.',disclaimer:'Results are a visual survey of the surface, not a chemical analysis.',back:'Back',pname:'Project name',photos:'Photos',take:'Take photo',gallery:'Upload from gallery',height:'Object height (for real size)',heightHint:'Measure the tallest side with a ruler. Used to give areas in m².',card:'Colour card in photos',cardHint:'Found automatically. Without it, colours are not corrected.',check:'Check photos',photoCheck:'Photo check',usable:'usable',blurry:'blurry',dark:'too dark',addMore:'Add photos',continue:'Continue',processing:'Processing',noServer:'The analysis server is not connected yet (step 3 of the build). You can open the sample project to see the result screens.',openSample:'Open sample result (Oval with Points)',tabDamage:'Damage map',tabReal:'Real colours',rotate:'Drag to rotate · pinch to zoom',step2:'Damage colours and DI values are connected in step 2 of the build.',toReport:'DI table and report',di:'Damage Index',overall:'Altered surface',area:'Surface measured',cls:'Class',pct:'Area %',pdf:'Download PDF report',loading:'Loading 3D model…',noModel:'No 3D model yet for this project.',fewPhotos:n=>`${n} photos. Fewer than 30 usually leaves gaps; aim for 50–150 all around, at 2–3 heights.`,flagged:'Photos with a red frame are blurry or too dark and will be left out.',nPhotos:n=>`${n} photos added`,pending:'waiting for photos',st:['Upload and photo check','Building 3D model','Classifying damage (5 classes)','Damage Index and report'],sample:'Sample',photosN:n=>`${n} photos`,classes:['Stable patina','Corrosion spots','Dark deposits','Worn / polished','Bird droppings / salts'],untitled:'Untitled scan'},
+ar:{homeTitle:'ارسم خريطة الضرر على منحوتة برونزية',homeSub:'صوّر المجسم من كل الجهات، والتطبيق يبني النموذج الثلاثي الأبعاد ويحدد خمس أنواع ضرر ويعطيك مؤشر الضرر.',newScan:'مسح جديد',saved:'المشاريع المحفوظة',topNote:'أعلى التمثال لم يُصوَّر، لذلك لا يدخل في المساحة ولا في قيم DI. نسبة فضلات الطيور والأملاح (2.4%) حد أعلى، لأن دقة النموذج في هذه الفئة منخفضة.',disclaimer:'النتائج مسح بصري للسطح، وليست تحليلًا كيميائيًا.',back:'رجوع',pname:'اسم المشروع',photos:'الصور',take:'صوّر',gallery:'ارفع من الاستوديو',height:'ارتفاع المجسم (للقياس الحقيقي)',heightHint:'قِس أطول جهة بالمسطرة. يُستخدم لحساب المساحات بالمتر المربع.',card:'كرت الألوان في الصور',cardHint:'يُكتشف تلقائيًا. بدونه لا تُصحَّح الألوان.',check:'افحص الصور',photoCheck:'فحص الصور',usable:'صالحة',blurry:'مهزوزة',dark:'مظلمة',addMore:'أضف صور',continue:'كمّل',processing:'المعالجة',noServer:'سيرفر التحليل غير موصول بعد (الخطوة 3 من البناء). تقدر تفتح المشروع التجريبي وتشوف شاشات النتيجة.',openSample:'افتح النتيجة التجريبية (Oval with Points)',tabDamage:'خريطة الضرر',tabReal:'الألوان الحقيقية',rotate:'اسحب للتدوير · قرّب بإصبعين',step2:'ألوان الضرر وقيم DI تنربط في الخطوة 2 من البناء.',toReport:'جدول DI والتقرير',di:'مؤشر الضرر',overall:'السطح المتغيّر',area:'المساحة المقاسة',cls:'الفئة',pct:'المساحة %',pdf:'حمّل تقرير PDF',loading:'جاري تحميل النموذج…',noModel:'لا يوجد نموذج ثلاثي الأبعاد لهذا المشروع بعد.',fewPhotos:n=>`${n} صورة. أقل من 30 غالبًا يترك فراغات؛ الأفضل 50–150 من كل الجهات وعلى 2–3 ارتفاعات.`,flagged:'الصور بالإطار الأحمر مهزوزة أو مظلمة وراح تُستبعد.',nPhotos:n=>`أُضيفت ${n} صورة`,pending:'بانتظار الصور',st:['رفع الصور وفحصها','بناء النموذج الثلاثي الأبعاد','تصنيف الضرر (5 فئات)','مؤشر الضرر والتقرير'],sample:'تجريبي',photosN:n=>`${n} صورة`,classes:['زنجار مستقر','بقع تآكل','ترسبات داكنة','متآكل / مصقول','فضلات طيور / أملاح'],untitled:'مسح بدون اسم'}};
+const COLORS=['#3B6FB6','#1F5E3B','#8CC084','#E08A2E','#C62828'];
+let L='en';try{L=localStorage.getItem('ps-lang')||'en'}catch(e){}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const t=(k,...a)=>{const v=T[L][k];return typeof v==='function'?v(...a):v};
+let photos=[],qc=[],projects=[],current=null;
+try{projects=JSON.parse(localStorage.getItem('ps-projects')||'[]')}catch(e){projects=[]}
+const saveP=()=>{try{localStorage.setItem('ps-projects',JSON.stringify(projects))}catch(e){}};
+
+function apply(){
+  document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
+  $$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $$('[data-al]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.al)));
+  $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+  renderList();renderSteps(window._stage||0);renderTable();
+  if(photos.length)$('#pcount').textContent=t('nPhotos',photos.length);
+  if(qc.length)showQC();
+}
+$$('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('ps-lang',L)}catch(e){};apply()});
+
+function go(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scrollTo(0,0);if(id==='res')show3D()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);const o=e.target.closest('[data-open]');if(o)openProject(o.dataset.open)});
+
+function renderList(){
+  const el=$('#plist');el.innerHTML='';
+  const items=[{id:'sample',name:'Oval with Points',sub:t('sample')+' · Henry Moore, Jeddah'},...projects.map(p=>({id:p.id,name:p.name,sub:t('photosN',p.n)+' · '+p.date}))];
+  for(const p of items){const b=document.createElement('button');b.className='item';b.dataset.open=p.id;
+    b.innerHTML=`<svg class="thumb" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" fill="#DDE7E3"/><ellipse cx="28" cy="28" rx="15" ry="20" fill="#AF8C56"/></svg><div style="flex:1;min-width:0"><div class="t1"></div><div class="t2"></div></div>`;
+    b.querySelector('.t1').textContent=p.name;b.querySelector('.t2').textContent=p.sub;el.appendChild(b)}
+}
+function openProject(id){setTimeout(renderTable);current=id==='sample'?{id:'sample',name:'Oval with Points'}:projects.find(p=>p.id===id);if(!current)return;$('#rTitle').textContent=current.name;go('res')}
+
+function addFiles(list){for(const f of list)if(f.type.startsWith('image/'))photos.push(f);
+  const g=$('#pgrid');g.innerHTML='';photos.slice(0,11).forEach(f=>{const i=new Image();i.alt='';i.src=URL.createObjectURL(f);g.appendChild(i)});
+  if(photos.length>11){const d=document.createElement('div');d.style.cssText='aspect-ratio:1;border-radius:6px;background:#E7E2D7;display:grid;place-items:center;font-size:12px;font-weight:600;color:#4F5B57';d.textContent='+'+(photos.length-11);g.appendChild(d)}
+  $('#pcount').textContent=t('nPhotos',photos.length);$('#startBtn').disabled=!photos.length;qc=[]}
+$('#cam').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('#gal').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+
+// Photo QC: brightness + variance of Laplacian on a 320 px copy
+async function measure(f){
+  const bmp=await createImageBitmap(f);const s=320/Math.max(bmp.width,bmp.height);const w=Math.max(8,Math.round(bmp.width*s)),h=Math.max(8,Math.round(bmp.height*s));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(bmp,0,0,w,h);bmp.close&&bmp.close();
+  const d=x.getImageData(0,0,w,h).data;const g=new Float32Array(w*h);let sum=0;
+  for(let i=0;i<w*h;i++){g[i]=0.299*d[4*i]+0.587*d[4*i+1]+0.114*d[4*i+2];sum+=g[i]}
+  let m=0,m2=0,n=0;for(let y=1;y<h-1;y++)for(let xx=1;xx<w-1;xx++){const i=y*w+xx;const l=g[i-1]+g[i+1]+g[i-w]+g[i+w]-4*g[i];m+=l;m2+=l*l;n++}
+  m/=n;return{lum:sum/(w*h),sharp:m2/n-m*m}}
+$('#startBtn').onclick=async()=>{
+  const b=$('#startBtn');b.disabled=true;go('check');window._stage=0;renderSteps(0);$('#qgrid').innerHTML='';
+  qc=[];for(const f of photos){try{qc.push({f,...await measure(f)})}catch(e){qc.push({f,lum:0,sharp:0,err:1})}}
+  const med=[...qc.map(q=>q.sharp)].sort((a,b)=>a-b)[Math.floor(qc.length/2)]||0;
+  for(const q of qc){q.dark=q.lum<50;q.blur=!q.dark&&(q.sharp<60||(qc.length>=5&&q.sharp<0.4*med))}
+  showQC();b.disabled=false};
+function showQC(){
+  const nb=qc.filter(q=>q.blur).length,nd=qc.filter(q=>q.dark).length;
+  $('#nOk').textContent=qc.length-nb-nd;$('#nBlur').textContent=nb;$('#nDark').textContent=nd;
+  const msg=[];if(qc.length-nb-nd<30)msg.push(t('fewPhotos',qc.length-nb-nd));if(nb+nd)msg.push(t('flagged'));
+  $('#qmsg').hidden=!msg.length;$('#qmsg').textContent=msg.join(' ');
+  const g=$('#qgrid');if(!g.children.length)qc.forEach(q=>{const w=document.createElement('div');w.className=q.blur||q.dark?'bad':'';const i=new Image();i.alt='';i.src=URL.createObjectURL(q.f);w.appendChild(i);g.appendChild(w)})}
+function renderSteps(k){$('#steps').innerHTML=t('st').map((s,i)=>`<li><span class="dot ${i<k?'ok':''}"></span><span style="${i<k?'':'color:#5E6864'}">${s}</span></li>`).join('')}
+$('#contBtn').onclick=()=>{
+  const p={id:'p'+Date.now(),name:$('#pname').value.trim()||t('untitled'),n:qc.filter(q=>!q.blur&&!q.dark).length,h:parseFloat($('#ph').value)||null,card:$('#pcard').checked,date:new Date().toLocaleDateString(L==='ar'?'ar-SA':'en-GB')};
+  projects.unshift(p);saveP();renderList();window._stage=1;renderSteps(1);$('#srvNote').hidden=false};
+
+const DI=[52.46,0.90,27.62,16.64,2.38];
+function renderTable(){$('#alt').textContent=current&&current.id==='sample'?'47.5%':'—';$('#topNote').hidden=!(current&&current.id==='sample');$('#area').textContent=current&&current.id==='sample'?'27.10 m²':'— m²';$('#ctab').innerHTML=t('classes').map((c,i)=>`<tr><td><span class="sw" style="background:${COLORS[i]}"></span>${c}</td><td class="num">${current&&current.id==='sample'?DI[i].toFixed(2):'—'}</td></tr>`).join('')}
+
+// 3D viewer
+let three=null;
+function setTab(dmg){$('#tabDmg').setAttribute('aria-selected',dmg);$('#tabReal').setAttribute('aria-selected',!dmg);$('#dmgNote').hidden=true;if(three)three.paint(dmg)}
+$('#tabDmg').onclick=()=>setTab(true);$('#tabReal').onclick=()=>setTab(false);
+async function show3D(){
+  setTab(false);const vm=$('#vmsg');
+  if(!current||current.id!=='sample'){vm.hidden=false;vm.textContent=t('noModel');if(three)three.mesh.visible=false;return}
+  if(three){three.mesh.visible=true;vm.hidden=true;three.resize();return}
+  vm.hidden=false;vm.textContent=t('loading');
+  try{
+    if(!window.THREE)throw new Error('three.js');
+    const get=async n=>{const r=await fetch(n);if(!r.ok)throw new Error(n);const b=atob((await r.text()).trim());const u=new Uint8Array(b.length);for(let j=0;j<b.length;j++)u[j]=b.charCodeAt(j);return u.buffer};
+    const [p,i,c,d]=await Promise.all(['pos.txt','idx.txt','col.txt','dmg.txt'].map(get));
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(p),3));
+    g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(c),3,true));g.setIndex(new THREE.BufferAttribute(new Uint32Array(i),1));g.computeVertexNormals();
+    const cv=$('#cv');const r=new THREE.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+    const s=new THREE.Scene();s.background=new THREE.Color(0x1F2624);
+    const cam=new THREE.PerspectiveCamera(40,1,0.05,100);cam.position.set(0,2.2,6.5);
+    s.add(new THREE.HemisphereLight(0xffffff,0x444444,0.9));const dl=new THREE.DirectionalLight(0xffffff,0.5);dl.position.set(3,6,4);s.add(dl);
+    const colReal=g.attributes.color,colDmg=new THREE.BufferAttribute(new Uint8Array(d),3,true);
+    const mesh=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true}));s.add(mesh);
+    const ctl=new THREE.OrbitControls(cam,r.domElement);ctl.target.set(0,1.7,0);ctl.enableDamping=true;ctl.update();
+    const resize=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+    addEventListener('resize',resize);three={mesh,resize,paint:dmg=>g.setAttribute('color',dmg?colDmg:colReal)};three.paint($('#tabDmg').getAttribute('aria-selected')==='true');resize();vm.hidden=true;
+    (function a(){requestAnimationFrame(a);if(!$('#s-res').classList.contains('on'))return;ctl.update();r.render(s,cam)})();
+  }catch(e){vm.hidden=false;vm.textContent='Could not load the model: '+e.message}
+}
+apply();
+</script>
+</body>
+</html>
