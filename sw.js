@@ -1,5 +1,5 @@
 // Network first (so updates show at once), cached copy when offline.
-const C='patinascan-3',CDN='https://cdn.jsdelivr.net/npm/';
+const C='patinascan-4',CDN='https://cdn.jsdelivr.net/npm/';
 const FILES=['./','index.html','project.json','rf.js','manifest.json','logo.png','icon180.png','icon512.png','pos.txt','idx.txt','col.txt','dmg.txt'];
 const EXT=['@fontsource/ibm-plex-sans@5/400.css','@fontsource/ibm-plex-sans@5/600.css','@fontsource/ibm-plex-sans-arabic@5/400.css','@fontsource/ibm-plex-sans-arabic@5/600.css'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(async c=>{
