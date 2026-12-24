@@ -35,7 +35,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex S
 .btn.sm{height:48px;font-size:14px;flex:1}
 .l{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
 .in{display:flex;align-items:center;border:1px solid var(--line2);border-radius:10px;background:#fff;height:48px;padding:0 14px}
-.in input{flex:1;min-width:0;border:0;outline:0;font:15px inherit;font-family:inherit;background:transparent;color:var(--ink)}
+.in textarea{resize:vertical}.in input,.in textarea{flex:1;min-width:0;border:0;outline:0;font:15px inherit;font-family:inherit;background:transparent;color:var(--ink)}
 .in:focus-within{border-color:var(--pri);box-shadow:0 0 0 2px #23443E33}
 .hint{font-size:12px;color:#5E6864;margin-top:6px;line-height:1.45}
 .row{display:flex;gap:10px}
@@ -76,9 +76,8 @@ td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start}th{f
 .big{background:var(--pri);color:#fff;border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center}
 .steps{list-style:none;margin:0;padding:0}.steps li{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px;font-weight:600}
 .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);flex:none}.dot.ok{background:var(--pri);border-color:var(--pri)}
-.st[hidden],#lab[hidden],#labBtn[hidden],#labMsg[hidden],#srvNote[hidden]{display:none}
-#labK{display:flex;flex-wrap:wrap;gap:8px}#labK button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}#labK button[aria-pressed=true]{border:2px solid var(--pri);font-weight:600}#labK i{width:14px;height:14px;border-radius:3px}
-@media(hover:hover) and (pointer:fine){#camBtn{display:none}} /* computer with a mouse: upload only */
+.st[hidden],#srvNote[hidden]{display:none}
+@media(hover:hover) and (pointer:fine){#camBtn,.phone{display:none}} /* computer with a mouse: upload only */
 .cam{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7}.cam[hidden]{display:none}
 .prow{position:relative}.prow .item{padding-inline-end:56px}.prow .ic{position:absolute;inset-inline-end:6px;top:50%;margin-top:-22px;color:#5E6864}
 .link{border:0;background:transparent;color:var(--pri);font:600 13px inherit;font-family:inherit;text-decoration:underline;min-height:40px;padding:0 4px;cursor:pointer}
@@ -122,19 +121,25 @@ html,body{background:#fff!important}body>*:not(#print){display:none!important}#p
   <div class="pad">
     <div><label class="l" for="pname" data-t="pname"></label><div class="in"><input id="pname" autocomplete="off" maxlength="80"></div></div>
     <div>
-      <div style="display:flex;justify-content:space-between;align-items:center"><div class="l" data-t="photos"></div><button id="howBtn" class="link" data-t="how"></button></div>
+      <div class="l" data-t="photos"></div>
       <div class="row">
         <label id="camBtn" class="btn sm" style="height:72px;flex-direction:column;gap:4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-t="take"></span><input class="sr" type="file" accept="image/*" capture="environment" id="cam"></label>
         <label class="btn sm sec" style="height:72px;flex-direction:column;gap:4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg><span data-t="gallery"></span><input class="sr" type="file" accept="image/*" multiple id="gal"></label>
+        <button id="howBtn" class="btn sm sec" style="height:72px;flex-direction:column;gap:4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.700M12 16.700v.1" stroke-linecap="round"/></svg><span data-t="how"></span></button>
       </div>
+      <div class="row" style="margin-top:10px">
+        <label class="btn sm soft"><span data-t="folder"></span><input class="sr" type="file" webkitdirectory multiple id="dir"></label>
+        <label class="btn sm soft"><span data-t="zip"></span><input class="sr" type="file" accept=".zip,application/zip,application/x-zip-compressed" id="zipf"></label>
+      </div>
+      <div class="note" id="limit" data-t="limit" style="margin-top:10px"></div>
+      <div class="note" id="zipMsg" role="status" style="margin-top:10px" hidden></div>
       <div class="grid" id="pgrid" style="margin-top:10px"></div>
       <div class="hint" id="pcount"></div>
+      <div class="hint phone" data-t="manyHint"></div>
     </div>
     <div><label class="l" for="ph" data-t="height"></label><div class="in"><input id="ph" inputmode="decimal" placeholder="14.5"><span style="font-size:14px;color:#5E6864">cm</span></div><div class="hint" data-t="heightHint"></div></div>
-    <div><label class="l" for="ppl"><span data-t="place"></span> <span class="hint" data-t="opt"></span></label><div class="in"><input id="ppl" autocomplete="off" maxlength="120"></div></div>
-    <div><label class="l" for="par"><span data-t="artist"></span> <span class="hint" data-t="opt"></span></label><div class="in"><input id="par" autocomplete="off" maxlength="120"></div></div>
+    <div><label class="l" for="pde"><span data-t="desc"></span> <span class="hint" data-t="opt"></span></label><div class="in" style="height:auto;padding:10px 14px"><textarea id="pde" rows="3" maxlength="500"></textarea></div></div>
     <div><label class="l" for="pdt"><span data-t="shot"></span> <span class="hint" data-t="opt"></span></label><div class="in"><input id="pdt" autocomplete="off" maxlength="120" type="date"></div></div>
-    <div><label class="l" for="pby"><span data-t="by"></span> <span class="hint" data-t="opt"></span></label><div class="in"><input id="pby" autocomplete="off" maxlength="120"></div></div>
     <label class="item" style="cursor:pointer"><div style="flex:1"><div class="t1" style="font-size:14px" data-t="card"></div><div class="t2" style="font-size:12px" data-t="cardHint"></div></div><input type="checkbox" id="pcard" checked style="width:22px;height:22px;accent-color:#23443E"></label>
   </div>
   <div class="foot"><button class="btn" id="startBtn" disabled data-t="check"></button></div>
@@ -162,15 +167,8 @@ html,body{background:#fff!important}body>*:not(#print){display:none!important}#p
   <div class="hd"><button class="ic" data-go="home" data-al="back"><svg class="flip" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="rTitle" dir="auto"></h1></div>
   <div class="tabs" role="tablist"><button role="tab" id="tabReal" aria-selected="true" data-t="tabReal"></button><button role="tab" id="tabDmg" data-t="tabDamage"></button><button role="tab" aria-selected="false" data-go="rep" data-t="di"></button></div>
   <div class="view" id="vw"><button id="reset" hidden data-t="showAll"></button><svg id="marks"></svg><canvas id="cv"></canvas><div id="tip" hidden></div><div class="vmsg" id="vmsg"></div><div class="chip" data-t="rotate"></div></div>
-  <div class="pad" style="padding:14px 16px 0"><div class="note" id="prev" hidden><b id="prevMsg" style="display:block"></b><div data-t="prevMore" style="margin:8px 0"></div><div class="row"><button class="btn sm" data-up="normal"></button></div></div><ul id="legend" hidden></ul>
-    <div id="lab" hidden>
-      <p class="hint" data-t="labelHint" style="margin:0 0 10px"></p>
-      <div id="labK"></div>
-      <div class="row" style="margin:10px 0"><button class="btn sm sec" id="undo" data-t="undo"></button><button class="btn sm" id="run" data-t="run"></button></div>
-      <label class="btn sm soft" style="width:100%"><span data-t="sfile"></span><input class="sr" type="file" id="sfile" accept=".ply,.txt,.csv,.xyz,.asc"></label>
-      <p class="hint" data-t="sfileHint"></p>
-    </div></div>
-  <div class="foot"><div class="note" id="labMsg" role="status" hidden></div><button class="btn sec" id="labBtn" aria-expanded="false" data-t="label"></button><button class="btn" data-go="rep" data-t="toReport"></button></div>
+  <div class="pad" style="padding:14px 16px 0"><div class="note" id="prev" hidden><b id="prevMsg" style="display:block"></b><div data-t="prevMore" style="margin:8px 0"></div><div class="row"><button class="btn sm" data-up="normal"></button></div></div><ul id="legend" hidden></ul></div>
+  <div class="foot"><button class="btn" data-go="rep" data-t="toReport"></button></div>
 </section>
 
 <!-- 5 Report -->
@@ -202,22 +200,22 @@ function arPh(n){const m=n%100;return n===1?'صورة واحدة':n===2?'صور�
 const T={
 en:{quality:'Model quality',q3:{preview:['Preview','Fast. A rough 3D model, to see if your photos are good.'],normal:['Normal','Good detail. Takes several minutes.']},
 prevNote:'Preview: this is a rough model. The damage and the DI numbers can be wrong without the full model.',prevMore:'Continue with the same photos:',prevTag:'Preview',prevGo:q=>`Build ${q}`,
-how:'How to take the photos',howNext:'Next',howBack:'Back',howStart:'Got it',howSkip:'Skip',how5:[['Walk around it','Take a photo every small step, until you are back where you started. Aim for 50 to 150 photos.'],['Overlap the photos','Each photo must show most of what the last one showed, about 70 to 80%. Without overlap the photos cannot be joined.'],['Repeat at 3 heights','One round from low, one from the middle, and one from above. Parts that are in no photo will be missing in the model.'],['Fill the frame','Keep the whole width of the object in the frame, not far away. Then take some closer photos of the details.'],['Keep it sharp','Stop, hold still, then take the photo. Even shade is best: no flash, and no strong sun. Do not move the object.']],
-camT:'Camera and photos',camModel:'Camera',camLens:'Lens (35 mm equivalent)',camF:'Aperture',camS:'Shutter speed',camIso:'ISO',camSize:'Photo size (px)',place:'Place',artist:'Artist or owner',shot:'Date of the photos',by:'Photographed by',opt:'optional',repDate:'Report date',photosUsed:'Photos used',hgt:'Object height',
+how:'How to shoot',manyHint:'For many photos: take them all with your phone camera first, then press Gallery and select them together.',folder:'Photo folder',zip:'ZIP file',limit:'The limit is 250 photos. If you add more, the app keeps the best 250 from all around and leaves out the rest.',picking:a=>`Choosing the best 250 photos: ${a}%`,picked:(a,b)=>`You added ${a} photos. The app kept the best 250 and left out ${b}.`,opening:'Opening the ZIP file…',zipErr:{bad:'This ZIP file could not be opened. Make a new one and try again.',none:'There are no photos in this ZIP file.',big:'This ZIP file is too big (over 4 GB). Use the photo folder instead.',old:'This browser cannot open this ZIP file. Update it, or use the photo folder.'},howNext:'Next',howBack:'Back',howStart:'Got it',howSkip:'Skip',how5:[['Walk around it','Take a photo every small step, until you are back where you started. Aim for 50 to 150 photos.'],['Overlap the photos','Each photo must show most of what the last one showed, about 70 to 80%. Without overlap the photos cannot be joined.'],['Repeat at 3 heights','One round from low, one from the middle, and one from above. Parts that are in no photo will be missing in the model.'],['Fill the frame','Keep the whole width of the object in the frame, not far away. Then take some closer photos of the details.'],['Keep it sharp','Stop, hold still, then take the photo. Even shade is best: no flash, and no strong sun. Do not move the object.']],
+camT:'Camera and photos',camModel:'Camera',camLens:'Lens (35 mm equivalent)',camF:'Aperture',camS:'Shutter speed',camIso:'ISO',camSize:'Photo size (px)',desc:'Description',scanN:n=>`Scan ${n}`,place:'Place',artist:'Artist or owner',shot:'Date of the photos',by:'Photographed by',opt:'optional',repDate:'Report date',photosUsed:'Photos used',hgt:'Object height',
 steps2:{upload:(a,b)=>`Uploading photos: ${a} of ${b}`,queue:n=>n?`Waiting. ${n} ahead of you`:'Waiting to start',photos:'Preparing the photos',align:'Finding where each photo was taken from',dense:'Building the surface (the longest step)',mesh:'Joining the surface',finish:'Removing the ground and setting the size',get:'Downloading the model',classify:'Finding the damage'},
 keepOpen:'Keep this page open until the upload ends. After that you can close it and come back later.',
 fail:{few:'At least 8 clear photos are needed.',nomatch:'The photos could not be joined into one object. Take more photos, close to each other, all around the object.',dense:'The surface could not be built from these photos. Take sharper photos, closer to the object.',empty:'The object was not found in the photos. Keep it in the middle of every photo.',server:'Something went wrong while processing. Try again.',busy:'Other objects are being processed now. Try again later.',gone:'The result is no longer stored. Press Continue to process the photos again.',size:'One photo is larger than 30 MB.',net:'The connection was lost. Press Continue to try again.',many:'The limit is 250 photos.',state:'The upload expired. Press Continue to try again.'},
-autoNote:n=>`The damage was found automatically, using what was learned from “${n}”. It is an estimate: on bronze with other colours it can be wrong. Label samples on this object for a result with a measured accuracy.`,noHeight:'No height was entered, so areas are not available.',partial:(a,b)=>`Only ${a} of ${b} photos could be used, so parts may be missing.`,noGround:'The ground was not recognised, so the height and areas may be off.',unread:'not readable',unreadMsg:'Some photos could not be opened by this browser (often HEIC). Save them as JPG and add them again.',photosKept:n=>`Project saved with ${n===1?'1 photo':n+' photos'} on this device.`,photosLost:'The project was saved, but the photos were not: there is not enough space or the browser does not allow it.',noPhotos:'No photos are stored for this project. Add them again.',del:'Delete project',delAsk:n=>`Delete "${n}" and its photos from this device?`,
-label:'Label samples yourself',labelHint:'Pick a class, then tap places on the model where you are sure of it. Drag to rotate, and zoom in for small spots. Label at least two classes, with several places for each.',undo:'Undo',sfile:'Upload samples file',sfileHint:'PLY or text file (TXT, CSV): x, y, z and the class number 0–4, in the same coordinates as the model.',run:'Classify with my samples',running:'Classifying…',reading:'Reading the file…',need2:'Label at least two classes first.',fileOk:(a,b)=>`${a} of ${b} points were placed on the model. Check the colours, then classify.`,errs:{format:'The file could not be read. Use PLY, TXT or CSV.',noclass:'The file has no class column.',classes:'The class numbers must be 0 to 4.',position:'The samples do not lie on this model. Export them in the same coordinates as the model.'},mine:'my samples',mineNote:(n,a)=>`Classified from your own samples (${n} points) on the light 3D model. `+(a==null?'To measure accuracy, label at least two classes in two or more separate places each.':'Accuracy was tested on your samples only, so on the whole object it can be lower.')+' A class with no samples shows “—”.',acc:'Accuracy',noCls:'The saved result was removed by the browser. Classify again.',homeTitle:'Map the damage on a bronze sculpture',homeSub:'Photograph it from all sides. The app builds the 3D model, finds five damage types and gives you the Damage Index.',newScan:'New scan',saved:'Saved projects',meaning:['Intact, even patina in the object\'s general tone','Small raised beige to orange-brown spots, often with a darker rim','Matte deposits clearly darker than the patina, from dust and pollution','Patina removed by touch, showing lighter bare bronze','Bird droppings or salts: mostly white, irregular splashes or powder'],showAll:'Show all',about:(a,tap)=>'DI = class area ÷ measured area × 100. '+(a?`Random Forest, 50 trees; overall accuracy ${a}% on separate validation samples. F1 is the accuracy score of each class (1 is best).`:'Accuracy was not measured for this object, so treat the classes as indicative.')+(tap?' Tap a class to show it alone.':''),disclaimer:'Results are a visual survey of the surface, not a chemical analysis.',back:'Back',pname:'Project name',photos:'Photos',take:'Take photo',gallery:'Upload from gallery',height:'Object height (for real size)',heightHint:'From the ground to the highest point. Without it, areas are not available.',card:'Colour card in photos',cardHint:'Tick it if a colour card is visible. It is saved with the project; colours are not corrected yet.',check:'Check photos',photoCheck:'Photo check',usable:'usable',blurry:'blurry',dark:'too dark',addMore:'Add photos',continue:'Continue',processing:'Processing',noServer:'Processing is off right now. Open this project later and press Continue.',soon:'Note: processing new photos is off right now. You can add photos and save them, or open the sample.',report:'Damage report',repNote:'Visual survey of the surface, not a chemical analysis.',real:'Real colours',openSample:'Open sample result',tabDamage:'Damage map',tabReal:'Real colours',rotate:'Drag to rotate · pinch to zoom',step2:'Damage colours and DI values are connected in step 2 of the build.',toReport:'DI table and report',di:'Damage Index',overall:'Altered surface',area:'Surface measured',cls:'Class',pct:'Area %',pdf:'Download PDF report',loading:'Loading 3D model…',noModel:'No 3D model yet for this project.',fewPhotos:n=>`${n} photos. Fewer than 30 usually leaves gaps; aim for 50–150 all around, at 2–3 heights.`,flagged:'Photos with a red frame are blurry or too dark and will be left out.',nPhotos:n=>`${n} photos added`,pending:'waiting for photos',st:['Upload and photo check','Building 3D model','Classifying damage (5 classes)','Damage Index and report'],sample:'Sample',photosN:n=>`${n} photos`,classes:['Stable patina','Corrosion spots','Dark deposits','Worn / polished','Bird droppings / salts'],untitled:'Untitled scan'},
+autoNote:n=>`The damage was found automatically, using what was learned from “${n}”. It is an estimate: on bronze with other colours it can be wrong.`,noHeight:'No height was entered, so areas are not available.',partial:(a,b)=>`Only ${a} of ${b} photos could be used, so parts may be missing.`,noGround:'The ground was not recognised, so the height and areas may be off.',unread:'not readable',unreadMsg:'Some photos could not be opened by this browser (often HEIC). Save them as JPG and add them again.',photosKept:n=>`Project saved with ${n===1?'1 photo':n+' photos'} on this device.`,photosLost:'The project was saved, but the photos were not: there is not enough space or the browser does not allow it.',noPhotos:'No photos are stored for this project. Add them again.',del:'Delete project',delAsk:n=>`Delete "${n}" and its photos from this device?`,
+mine:'my samples',mineNote:(n,a)=>`Classified from your own samples (${n} points) on the light 3D model. `+(a==null?'To measure accuracy, label at least two classes in two or more separate places each.':'Accuracy was tested on your samples only, so on the whole object it can be lower.')+' A class with no samples shows “—”.',acc:'Accuracy',noCls:'The saved result was removed by the browser. Classify again.',homeTitle:'Map the damage on a bronze sculpture',homeSub:'Photograph it from all sides. The app builds the 3D model, finds five damage types and gives you the Damage Index.',newScan:'New scan',saved:'Saved projects',meaning:['Intact, even patina in the object\'s general tone','Small raised beige to orange-brown spots, often with a darker rim','Matte deposits clearly darker than the patina, from dust and pollution','Patina removed by touch, showing lighter bare bronze','Bird droppings or salts: mostly white, irregular splashes or powder'],showAll:'Show all',about:(a,tap)=>'DI = class area ÷ measured area × 100. '+(a?`Random Forest, 50 trees; overall accuracy ${a}% on separate validation samples. F1 is the accuracy score of each class (1 is best).`:'Accuracy was not measured for this object, so treat the classes as indicative.')+(tap?' Tap a class to show it alone.':''),disclaimer:'Results are a visual survey of the surface, not a chemical analysis.',back:'Back',pname:'Project name',photos:'Photos',take:'Take photo',gallery:'Gallery',height:'Object height (for real size)',heightHint:'From the ground to the highest point. Without it, areas are not available.',card:'Colour card in photos',cardHint:'Tick it if a colour card is visible. It is saved with the project; colours are not corrected yet.',check:'Check photos',photoCheck:'Photo check',usable:'usable',blurry:'blurry',dark:'too dark',addMore:'Add photos',continue:'Continue',processing:'Processing',noServer:'Processing is off right now. Open this project later and press Continue.',soon:'Note: processing new photos is off right now. You can add photos and save them, or open the sample.',report:'Damage report',repNote:'Visual survey of the surface, not a chemical analysis.',real:'Real colours',openSample:'Open sample result',tabDamage:'Damage map',tabReal:'Real colours',rotate:'Drag to rotate · pinch to zoom',step2:'Damage colours and DI values are connected in step 2 of the build.',toReport:'DI table and report',di:'Damage Index',overall:'Altered surface',area:'Surface measured',cls:'Class',pct:'Area %',pdf:'Download PDF report',loading:'Loading 3D model…',noModel:'No 3D model yet for this project.',fewPhotos:n=>`${n} photos. Fewer than 30 usually leaves gaps; aim for 50–150 all around, at 2–3 heights.`,flagged:'Photos with a red frame are blurry or too dark and will be left out.',nPhotos:n=>`${n} photos added`,pending:'waiting for photos',st:['Upload and photo check','Building 3D model','Classifying damage (5 classes)','Damage Index and report'],sample:'Sample',photosN:n=>`${n} photos`,classes:['Stable patina','Corrosion spots','Dark deposits','Worn / polished','Bird droppings / salts']},
 ar:{quality:'جودة المجسم',q3:{preview:['Preview','سريع. مجسم خشن تشوف منه هل صورك مضبوطة.'],normal:['Normal','تفاصيل كويسة. ياخذ عدة دقايق.']},
 prevNote:'Preview: هذا مجسم خشن. الضرر وأرقام الـDI ممكن تكون غلط بدون المجسم الكامل.',prevMore:'كمّل بنفس الصور:',prevTag:'Preview',prevGo:q=>`ابنِ ${q}`,
-how:'كيف تصوّر',howNext:'التالي',howBack:'السابق',howStart:'فهمت',howSkip:'تخطّي',how5:[['لف حول المجسم','خذ صورة كل خطوة صغيرة، إلى أن ترجع لمكان البداية. الأفضل من 50 إلى 150 صورة.'],['خلّ الصور تتداخل (overlap)','كل صورة لازم يظهر فيها أغلب اللي ظهر في الصورة اللي قبلها، حوالي 70 إلى 80%. بدون تداخل ما تنربط الصور.'],['كرّر على 3 ارتفاعات','لفة من تحت، ولفة من النص، ولفة من فوق. أي جزء ما يظهر في الصور بيكون ناقص في المجسم.'],['قرّب من المجسم','خلّ عرض المجسم كله داخل الصورة، وما يكون بعيد. بعدها خذ صور أقرب للتفاصيل.'],['صوّر بثبات','وقّف، وثبّت يدك، ثم صوّر. الظل المتساوي أفضل: بدون فلاش وبدون شمس قوية. ولا تحرّك المجسم.']],
-camT:'الكاميرا والصور',camModel:'الكاميرا',camLens:'العدسة (مكافئ 35 مم)',camF:'فتحة العدسة',camS:'سرعة الغالق',camIso:'ISO',camSize:'مقاس الصورة (بكسل)',place:'المكان',artist:'الفنان أو المالك',shot:'تاريخ التصوير',by:'اسم المصوّر',opt:'اختياري',repDate:'تاريخ التقرير',photosUsed:'الصور المستخدمة',hgt:'ارتفاع المجسم',
+how:'كيف تصوّر',manyHint:'لو صورك كثيرة: صوّرها كلها بكاميرا الجوال أول، ثم اضغط "الاستوديو" وحددها مع بعض.',folder:'مجلد صور',zip:'ملف مضغوط (ZIP)',limit:'الحد الأعلى 250 صورة. لو أضفت أكثر، التطبيق يختار أفضل 250 من كل الجهات ويشيل الباقي.',picking:a=>`يختار أفضل 250 صورة: ${a}%`,picked:(a,b)=>`أضفت ${a} صورة. التطبيق اختار أفضل 250 وشال ${b}.`,opening:'يفتح الملف المضغوط…',zipErr:{bad:'ما قدرنا نفتح الملف المضغوط. اضغط الصور من جديد وحاول مرة ثانية.',none:'ما فيه صور داخل الملف المضغوط.',big:'الملف المضغوط كبير (أكثر من 4 جيجا). ارفع مجلد الصور بداله.',old:'المتصفح هذا ما يقدر يفتح الملف. حدّثه أو ارفع مجلد الصور.'},howNext:'التالي',howBack:'السابق',howStart:'فهمت',howSkip:'تخطّي',how5:[['لف حول المجسم','خذ صورة كل خطوة صغيرة، إلى أن ترجع لمكان البداية. الأفضل من 50 إلى 150 صورة.'],['خلّ الصور تتداخل (overlap)','كل صورة لازم يظهر فيها أغلب اللي ظهر في الصورة اللي قبلها، حوالي 70 إلى 80%. بدون تداخل ما تنربط الصور.'],['كرّر على 3 ارتفاعات','لفة من تحت، ولفة من النص، ولفة من فوق. أي جزء ما يظهر في الصور بيكون ناقص في المجسم.'],['قرّب من المجسم','خلّ عرض المجسم كله داخل الصورة، وما يكون بعيد. بعدها خذ صور أقرب للتفاصيل.'],['صوّر بثبات','وقّف، وثبّت يدك، ثم صوّر. الظل المتساوي أفضل: بدون فلاش وبدون شمس قوية. ولا تحرّك المجسم.']],
+camT:'الكاميرا والصور',camModel:'الكاميرا',camLens:'العدسة (مكافئ 35 مم)',camF:'فتحة العدسة',camS:'سرعة الغالق',camIso:'ISO',camSize:'مقاس الصورة (بكسل)',desc:'الوصف',scanN:n=>`مسح ${n}`,place:'المكان',artist:'الفنان أو المالك',shot:'تاريخ التصوير',by:'اسم المصوّر',opt:'اختياري',repDate:'تاريخ التقرير',photosUsed:'الصور المستخدمة',hgt:'ارتفاع المجسم',
 steps2:{upload:(a,b)=>`رفع الصور: ${a} من ${b}`,queue:n=>n?`في الانتظار، قبلك ${n}`:'في انتظار البدء',photos:'تجهيز الصور',align:'تحديد مكان كل صورة',dense:'بناء السطح (أطول خطوة)',mesh:'توصيل السطح',finish:'إزالة الأرض وضبط المقاس',get:'تنزيل المجسم',classify:'تحديد الضرر'},
 keepOpen:'خلّ الصفحة مفتوحة إلى أن يخلص رفع الصور. بعدها تقدر تقفلها وترجع لاحقاً.',
 fail:{few:'نحتاج 8 صور واضحة على الأقل.',nomatch:'ما قدرنا نربط الصور ببعض. صوّر صور أكثر، قريبة من بعض، ومن كل الجهات.',dense:'ما قدرنا نبني السطح من هذه الصور. صوّر صور أوضح وأقرب.',empty:'ما لقينا المجسم في الصور. خلّه في وسط كل صورة.',server:'صار خطأ أثناء المعالجة. حاول مرة ثانية.',busy:'فيه مجسمات ثانية تتعالج الحين. حاول لاحقاً.',gone:'النتيجة ما عادت محفوظة. اضغط "كمّل" عشان تتعالج الصور من جديد.',size:'فيه صورة أكبر من 30 ميجا.',net:'انقطع الاتصال. اضغط "كمّل" وحاول مرة ثانية.',many:'الحد الأعلى 250 صورة.',state:'انتهى وقت الرفع. اضغط "كمّل" وحاول مرة ثانية.'},
-autoNote:n=>`الضرر تحدد تلقائياً، بناءً على اللي تعلّمه التطبيق من "${n}". النتيجة تقديرية، وممكن تغلط في برونز لونه مختلف. علّم عينات من هذا المجسم عشان تطلع نتيجة بدقة مقاسة.`,noHeight:'ما انكتب الارتفاع، فالمساحة غير متوفرة.',partial:(a,b)=>`انستخدمت ${a} من ${b} صورة بس، فممكن تكون فيه أجزاء ناقصة.`,noGround:'ما تعرّفنا على الأرض، فممكن الارتفاع والمساحات ما تكون دقيقة.',unread:'ما انفتحت',unreadMsg:'فيه صور ما قدر المتصفح يفتحها (غالباً HEIC). احفظها بصيغة JPG وأضفها مرة ثانية.',photosKept:n=>`انحفظ المشروع ومعه ${arPh(n)} على هذا الجهاز.`,photosLost:'انحفظ المشروع بدون الصور، لأن المساحة ما تكفي أو المتصفح ما يسمح.',noPhotos:'ما فيه صور محفوظة لهذا المشروع. أضفها مرة ثانية.',del:'احذف المشروع',delAsk:n=>`تحذف "${n}" وصوره من هذا الجهاز؟`,
-label:'علّم العينات بنفسك',labelHint:'اختر النوع، ثم اضغط على المجسم في الأماكن اللي أنت متأكد منها. اسحب للتدوير، وقرّب للبقع الصغيرة. علّم نوعين على الأقل، وكل نوع في أكثر من مكان.',undo:'تراجع',sfile:'ارفع ملف العينات',sfileHint:'ملف PLY أو نصي (TXT أو CSV) فيه x وy وz ورقم النوع من 0 إلى 4، بنفس إحداثيات المجسم.',run:'صنّف بعيناتي',running:'جاري التصنيف…',reading:'جاري قراءة الملف…',need2:'علّم نوعين على الأقل أول.',fileOk:(a,b)=>`${a} من ${b} نقطة انحطت على المجسم. شيّك على الألوان ثم صنّف.`,errs:{format:'ما قدرنا نقرأ الملف. استخدم PLY أو TXT أو CSV.',noclass:'الملف ما فيه عمود للنوع.',classes:'أرقام الأنواع لازم تكون من 0 إلى 4.',position:'العينات ما تقع على هذا المجسم. صدّرها بنفس إحداثيات المجسم.'},mine:'عيناتي',mineNote:(n,a)=>`مصنّف من عيناتك أنت (${n} نقطة) على النموذج المخفف. `+(a==null?'عشان تطلع الدقة، علّم نوعين على الأقل، وكل نوع في مكانين منفصلين أو أكثر.':'الدقة مقاسة على عيناتك بس، فممكن تكون أقل على باقي المجسم.')+' النوع اللي ما علّمته يظهر "—".',acc:'الدقة',noCls:'المتصفح حذف النتيجة المحفوظة. صنّف مرة ثانية.',homeTitle:'خريطة الضرر لمجسم برونزي',homeSub:'صوّر المجسم من كل الجهات، والتطبيق يبني النموذج الثلاثي الأبعاد ويحدد أنواع الضرر وينشئ مؤشر الضرر.',newScan:'مسح جديد',saved:'المشاريع المحفوظة',meaning:['زنجار سليم ومتجانس بلون المجسم العام','بقع صغيرة بارزة، بيج إلى بني برتقالي، وغالبًا لها حافة أغمق','ترسبات مطفية أغمق بوضوح من الزنجار، من الغبار والتلوث','أماكن زال عنها الزنجار من اللمس، وظهر البرونز الأفتح','فضلات طيور أو أملاح: غالبًا بيضاء، على شكل بقع غير منتظمة أو مسحوق'],showAll:'إظهار الكل',about:(a,tap)=>'DI = مساحة الفئة ÷ المساحة المقاسة × 100. '+(a?`خوارزمية Random Forest بـ50 شجرة، ودقتها الكلية ${a}% على عينات تحقق منفصلة. F1 مقياس دقة كل فئة (أفضلها 1).`:'لم تُقَس دقة التصنيف لهذا المجسم، فاعتبر الفئات تقديرية.')+(tap?' اضغط على أي فئة لعرضها لوحدها.':''),disclaimer:'النتائج مسح بصري للسطح، وليست تحليلًا كيميائيًا.',back:'رجوع',pname:'اسم المشروع',photos:'الصور',take:'صوّر',gallery:'ارفع من الاستوديو',height:'ارتفاع المجسم (للقياس الحقيقي)',heightHint:'من الأرض إلى أعلى نقطة. بدونه ما تطلع المساحة.',card:'كرت الألوان في الصور',cardHint:'فعّله إذا الكرت ظاهر في الصور. ينحفظ مع المشروع، وتصحيح الألوان غير متوفر حالياً.',check:'افحص الصور',photoCheck:'فحص الصور',usable:'صالحة',blurry:'مهزوزة',dark:'مظلمة',addMore:'أضف صور',continue:'كمّل',processing:'المعالجة',noServer:'المعالجة مقفلة الحين. افتح هذا المشروع لاحقاً واضغط "كمّل".',soon:'تنبيه: معالجة الصور الجديدة مقفلة الحين. تقدر تضيف صورك وتحفظها، أو تفتح المشروع التجريبي.',report:'تقرير الضرر',repNote:'مسح بصري للسطح، وليس تحليلاً كيميائياً.',real:'الألوان الحقيقية',openSample:'افتح النتيجة التجريبية',tabDamage:'خريطة الضرر',tabReal:'الألوان الحقيقية',rotate:'اسحب للتدوير · قرّب بإصبعين',step2:'ألوان الضرر وقيم DI تنربط في الخطوة 2 من البناء.',toReport:'جدول DI والتقرير',di:'مؤشر الضرر',overall:'السطح المتغيّر',area:'المساحة المقاسة',cls:'الفئة',pct:'المساحة %',pdf:'حمّل تقرير PDF',loading:'جاري تحميل النموذج…',noModel:'لا يوجد نموذج ثلاثي الأبعاد لهذا المشروع بعد.',fewPhotos:n=>`${arPh(n)}. أقل من 30 غالبًا يترك فراغات؛ الأفضل 50–150 من كل الجهات وعلى 2–3 ارتفاعات.`,flagged:'الصور بالإطار الأحمر مهزوزة أو مظلمة وراح تُستبعد.',nPhotos:n=>`أُضيفت ${arPh(n)}`,pending:'بانتظار الصور',st:['رفع الصور وفحصها','بناء النموذج الثلاثي الأبعاد','تصنيف الضرر (5 فئات)','مؤشر الضرر والتقرير'],sample:'تجريبي',photosN:n=>arPh(n),classes:['زنجار مستقر','بقع تآكل','ترسبات داكنة','متآكل / مصقول','فضلات طيور / أملاح'],untitled:'مسح بدون اسم'}};
+autoNote:n=>`الضرر تحدد تلقائياً، بناءً على اللي تعلّمه التطبيق من "${n}". النتيجة تقديرية، وممكن تغلط في برونز لونه مختلف.`,noHeight:'ما انكتب الارتفاع، فالمساحة غير متوفرة.',partial:(a,b)=>`انستخدمت ${a} من ${b} صورة بس، فممكن تكون فيه أجزاء ناقصة.`,noGround:'ما تعرّفنا على الأرض، فممكن الارتفاع والمساحات ما تكون دقيقة.',unread:'ما انفتحت',unreadMsg:'فيه صور ما قدر المتصفح يفتحها (غالباً HEIC). احفظها بصيغة JPG وأضفها مرة ثانية.',photosKept:n=>`انحفظ المشروع ومعه ${arPh(n)} على هذا الجهاز.`,photosLost:'انحفظ المشروع بدون الصور، لأن المساحة ما تكفي أو المتصفح ما يسمح.',noPhotos:'ما فيه صور محفوظة لهذا المشروع. أضفها مرة ثانية.',del:'احذف المشروع',delAsk:n=>`تحذف "${n}" وصوره من هذا الجهاز؟`,
+mine:'عيناتي',mineNote:(n,a)=>`مصنّف من عيناتك أنت (${n} نقطة) على النموذج المخفف. `+(a==null?'عشان تطلع الدقة، علّم نوعين على الأقل، وكل نوع في مكانين منفصلين أو أكثر.':'الدقة مقاسة على عيناتك بس، فممكن تكون أقل على باقي المجسم.')+' النوع اللي ما علّمته يظهر "—".',acc:'الدقة',noCls:'المتصفح حذف النتيجة المحفوظة. صنّف مرة ثانية.',homeTitle:'خريطة الضرر لمجسم برونزي',homeSub:'صوّر المجسم من كل الجهات، والتطبيق يبني النموذج الثلاثي الأبعاد ويحدد أنواع الضرر وينشئ مؤشر الضرر.',newScan:'مسح جديد',saved:'المشاريع المحفوظة',meaning:['زنجار سليم ومتجانس بلون المجسم العام','بقع صغيرة بارزة، بيج إلى بني برتقالي، وغالبًا لها حافة أغمق','ترسبات مطفية أغمق بوضوح من الزنجار، من الغبار والتلوث','أماكن زال عنها الزنجار من اللمس، وظهر البرونز الأفتح','فضلات طيور أو أملاح: غالبًا بيضاء، على شكل بقع غير منتظمة أو مسحوق'],showAll:'إظهار الكل',about:(a,tap)=>'DI = مساحة الفئة ÷ المساحة المقاسة × 100. '+(a?`خوارزمية Random Forest بـ50 شجرة، ودقتها الكلية ${a}% على عينات تحقق منفصلة. F1 مقياس دقة كل فئة (أفضلها 1).`:'لم تُقَس دقة التصنيف لهذا المجسم، فاعتبر الفئات تقديرية.')+(tap?' اضغط على أي فئة لعرضها لوحدها.':''),disclaimer:'النتائج مسح بصري للسطح، وليست تحليلًا كيميائيًا.',back:'رجوع',pname:'اسم المشروع',photos:'الصور',take:'صوّر',gallery:'الاستوديو',height:'ارتفاع المجسم (للقياس الحقيقي)',heightHint:'من الأرض إلى أعلى نقطة. بدونه ما تطلع المساحة.',card:'كرت الألوان في الصور',cardHint:'فعّله إذا الكرت ظاهر في الصور. ينحفظ مع المشروع، وتصحيح الألوان غير متوفر حالياً.',check:'افحص الصور',photoCheck:'فحص الصور',usable:'صالحة',blurry:'مهزوزة',dark:'مظلمة',addMore:'أضف صور',continue:'كمّل',processing:'المعالجة',noServer:'المعالجة مقفلة الحين. افتح هذا المشروع لاحقاً واضغط "كمّل".',soon:'تنبيه: معالجة الصور الجديدة مقفلة الحين. تقدر تضيف صورك وتحفظها، أو تفتح المشروع التجريبي.',report:'تقرير الضرر',repNote:'مسح بصري للسطح، وليس تحليلاً كيميائياً.',real:'الألوان الحقيقية',openSample:'افتح النتيجة التجريبية',tabDamage:'خريطة الضرر',tabReal:'الألوان الحقيقية',rotate:'اسحب للتدوير · قرّب بإصبعين',step2:'ألوان الضرر وقيم DI تنربط في الخطوة 2 من البناء.',toReport:'جدول DI والتقرير',di:'مؤشر الضرر',overall:'السطح المتغيّر',area:'المساحة المقاسة',cls:'الفئة',pct:'المساحة %',pdf:'حمّل تقرير PDF',loading:'جاري تحميل النموذج…',noModel:'لا يوجد نموذج ثلاثي الأبعاد لهذا المشروع بعد.',fewPhotos:n=>`${arPh(n)}. أقل من 30 غالبًا يترك فراغات؛ الأفضل 50–150 من كل الجهات وعلى 2–3 ارتفاعات.`,flagged:'الصور بالإطار الأحمر مهزوزة أو مظلمة وراح تُستبعد.',nPhotos:n=>`أُضيفت ${arPh(n)}`,pending:'بانتظار الصور',st:['رفع الصور وفحصها','بناء النموذج الثلاثي الأبعاد','تصنيف الضرر (5 فئات)','مؤشر الضرر والتقرير'],sample:'تجريبي',photosN:n=>arPh(n),classes:['زنجار مستقر','بقع تآكل','ترسبات داكنة','متآكل / مصقول','فضلات طيور / أملاح']}};
 const COLORS=['#0000FF','#00BB43','#7CFF00','#FFC200','#FF0200'];
 let L='en';try{L=localStorage.getItem('ps-lang')||'en'}catch(e){}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -228,7 +226,7 @@ projects.forEach(p=>{if(p.cls===true)p.cls=p.id}); // saved by an earlier versio
 // photos and class results live in IndexedDB, the project list in localStorage
 const idb=(m,f)=>new Promise((ok,no)=>{const o=indexedDB.open('ps',1);o.onupgradeneeded=()=>o.result.createObjectStore('f');o.onerror=()=>no(o.error);o.onsuccess=()=>{const d=o.result,x=d.transaction('f',m),q=f(x.objectStore('f'));x.oncomplete=()=>{d.close();ok(q.result)};x.onerror=x.onabort=()=>{d.close();no(x.error)}}});
 let draft=null; // id of the saved project the photo screens are editing
-const INFO={ppl:'place',par:'artist',pdt:'shot',pby:'by'}; // form field -> project field
+const INFO={pde:'desc',pdt:'shot'}; // form field -> project field
 const saveP=()=>{try{localStorage.setItem('ps-projects',JSON.stringify(projects))}catch(e){}};
 
 function apply(){
@@ -237,10 +235,9 @@ function apply(){
   $$('[data-al]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.al)));
   $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
   renderList();renderSteps(window._stage||0);renderTable();
-  renderQual();$$('[data-up]').forEach(b=>b.textContent=t('prevGo',t('q3')[b.dataset.up][0]));if($('#howD').open)showHow();
+  $('#pname').placeholder=autoName();renderQual();$$('[data-up]').forEach(b=>b.textContent=t('prevGo',t('q3')[b.dataset.up][0]));if($('#howD').open)showHow();
   if(photos.length)$('#pcount').textContent=t('nPhotos',photos.length);
   if(qc.length)showQC();
-  if(window._lab)renderLab();
 }
 $$('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('ps-lang',L)}catch(e){};apply()});
 
@@ -262,12 +259,12 @@ function renderList(){
 }
 // removes a result's stored model and classes, unless another project still uses that model
 const drop=d=>idb('readwrite',s=>{if(d.mesh&&!projects.some(q=>q.mesh===d.mesh))s.delete(d.mesh);return s.delete(d.cls||'-')}).catch(()=>{});
-function clearScan(){draft=null;quality='normal';renderQual();photos=[];$('#pname').value=$('#ph').value='';for(const i in INFO)$('#'+i).value='';$('#pcard').checked=true;$('#srvNote').hidden=true;addFiles([]);$('#pcount').textContent=''}
+function clearScan(){draft=null;dropped=0;zipSay('');$('#pname').placeholder=autoName();quality='normal';renderQual();photos=[];$('#pname').value=$('#ph').value='';for(const i in INFO)$('#'+i).value='';$('#pcard').checked=true;$('#srvNote').hidden=true;addFiles([]);$('#pcount').textContent=''}
 $('#newBtn').onclick=()=>{if(draft)clearScan()}; // unsaved photos stay
 async function openScan(p){let f=[];try{f=await idb('readonly',s=>s.get(p.id))||[]}catch(e){}
   clearScan();draft=p.id;quality=p.q||'normal';renderQual();$('#pname').value=p.name;$('#ph').value=p.h??'';$('#pcard').checked=!!p.card;for(const i in INFO)$('#'+i).value=p[INFO[i]]||'';addFiles(f);await checkPhotos();
   window._stage=1;renderSteps(1);note(f.length?'':t('noPhotos'));if(p.job)follow(p.id)}
-function openProject(id){const q=projects.find(p=>p.id===id);if(q&&(!q.di||q.job))return openScan(q);labMode(false);setTab(false);setTimeout(renderTable);current=id==='sample'?SAMPLE:projects.find(p=>p.id===id);if(!current)return;$('#rTitle').textContent=current.name;go('res')}
+function openProject(id){const q=projects.find(p=>p.id===id);if(q&&(!q.di||q.job))return openScan(q);setTab(false);setTimeout(renderTable);current=id==='sample'?SAMPLE:projects.find(p=>p.id===id);if(!current)return;$('#rTitle').textContent=current.name;go('res')}
 
 function addFiles(list){for(const f of list)if(f.type.startsWith('image/')||/\.hei[cf]$/i.test(f.name))photos.push(f);
   const g=$('#pgrid');g.innerHTML='';photos.slice(0,11).forEach(f=>{const i=new Image();i.alt='';i.src=URL.createObjectURL(f);g.appendChild(i)});
@@ -291,12 +288,32 @@ function showHow(){const [a,b]=t('how5')[howK];$('#howPic').innerHTML=`<svg view
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){const v=$('#howPic svg');v.setCurrentTime(2.8);v.pauseAnimations()}}
 function openHow(then){howThen=then||null;howK=0;$('#howD').showModal();showHow()}
 const seenHow=()=>{try{return localStorage.getItem('ps-how')==='1'}catch(e){return howSeen}};let howSeen=false;
+// a swipe to the right goes on, to the left goes back
+let sx=null,sy=0;$('#howD').addEventListener('touchstart',e=>{sx=e.touches.length===1?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
+$('#howD').addEventListener('touchend',e=>{if(sx===null)return;const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(x)<45||Math.abs(x)<1.5*Math.abs(y))return;
+  const k=Math.min(HOW.length-1,Math.max(0,howK+(x>0?1:-1)));if(k!==howK){howK=k;showHow()}});
 $('#howBtn').onclick=()=>openHow();$('#howX').onclick=()=>$('#howD').close('done');$('#howB').onclick=()=>{howK--;showHow()};
 $('#howN').onclick=()=>{if(howK<HOW.length-1){howK++;showHow()}else $('#howD').close('done')};
 $('#howD').onclose=()=>{howSeen=true;try{localStorage.setItem('ps-how','1')}catch(e){}$('#howPic').innerHTML='';if(howThen){const f=howThen;howThen=null;f()}};
 $('#cam').onclick=e=>{if(!seenHow()){e.preventDefault();openHow(()=>$('#cam').click())}};
 $('#cam').onchange=e=>{addFiles(e.target.files);e.target.value=''};
 $('#gal').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+const byName=(a,b)=>a.localeCompare(b,'en',{numeric:true}); // the order in which they were taken
+$('#dir').onchange=e=>{addFiles([...e.target.files].filter(f=>!f.name.startsWith('.')).sort((a,b)=>byName(a.webkitRelativePath||a.name,b.webkitRelativePath||b.name)));e.target.value=''};
+// The photos inside a ZIP file, read with the browser's own unpacker.
+async function unzip(z){const tail=new DataView(await z.slice(-65557).arrayBuffer());let o=tail.byteLength-22;while(o>=0&&tail.getUint32(o,true)!==0x06054b50)o--;if(o<0)throw 'bad';
+  const n=tail.getUint16(o+10,true),size=tail.getUint32(o+12,true),at=tail.getUint32(o+16,true);if(n===65535||at===0xFFFFFFFF)throw 'big';
+  const b=await z.slice(at,at+size).arrayBuffer(),D=new DataView(b),list=[];
+  for(let p=0,i=0;i<n;i++){if(D.getUint32(p,true)!==0x02014b50)throw 'bad';const l=D.getUint16(p+28,true),name=new TextDecoder().decode(new Uint8Array(b,p+46,l)),base=name.split('/').pop(),x=(/\.(jpe?g|png|webp|hei[cf])$/i.exec(base)||[])[1];
+    if(x&&!base.startsWith('.')){if(D.getUint16(p+8,true)&1)throw 'bad';list.push({name,base,type:'image/'+x.toLowerCase().replace('jpg','jpeg'),how:D.getUint16(p+10,true),len:D.getUint32(p+20,true),at:D.getUint32(p+42,true)})}
+    p+=46+l+D.getUint16(p+30,true)+D.getUint16(p+32,true)}
+  if(!list.length)throw 'none';const out=[];
+  for(const f of list.sort((a,b)=>byName(a.name,b.name))){const h=new DataView(await z.slice(f.at,f.at+30).arrayBuffer()),q=f.at+30+h.getUint16(26,true)+h.getUint16(28,true);let d=z.slice(q,q+f.len);
+    if(f.how===8){let u;try{u=new DecompressionStream('deflate-raw')}catch(e){throw 'old'}d=await new Response(d.stream().pipeThrough(u)).blob()}else if(f.how)throw 'bad';
+    out.push(new File([d],f.base,{type:f.type}))}
+  return out}
+const zipSay=m=>{$('#zipMsg').hidden=!m;$('#zipMsg').textContent=m||''};
+$('#zipf').onchange=async e=>{const z=e.target.files[0];e.target.value='';if(!z)return;zipSay(t('opening'));try{const f=await unzip(z);zipSay('');addFiles(f)}catch(x){zipSay(T[L].zipErr[x]||T[L].zipErr.bad)}};
 
 // Photo QC: brightness + variance of Laplacian on a 320 px copy
 async function measure(f){
@@ -325,22 +342,32 @@ let quality='normal';
 function renderQual(){$('#qual').querySelectorAll('label').forEach(e=>e.remove());for(const k in T[L].q3){const [a,b]=t('q3')[k],l=document.createElement('label');l.innerHTML=`<input type="radio" name="q" value="${k}"${k===quality?' checked':''}><span><span class="t1" style="display:block;font-size:14px">${a}</span><span class="t2" style="display:block;font-size:12px">${b}</span></span>`;$('#qual').append(l)}}
 $('#qual').onchange=e=>{quality=e.target.value};
 $('#startBtn').onclick=()=>checkPhotos();
+const MAX=250;let dropped=0;
+// More than 250 photos: they are split, in the order they were taken, into 250 equal parts. From each part up to 3 photos are measured and the sharpest one stays, so no side is lost.
+async function best(all,say){const keep=[];let next=0,done=0;
+  const one=async()=>{while(next<MAX){const i=next++,a=Math.floor(i*all.length/MAX),b=Math.floor((i+1)*all.length/MAX),n=b-a,part=n<4?all.slice(a,b):[0,1,2].map(k=>all[a+Math.floor((k+.5)*n/3)]);let top=null;
+      for(const f of part){let v=-1;if(n>1)try{const q=await measure(f);v=q.lum<50?0:q.sharp}catch(e){}if(!top||v>top.v)top={f,v}}
+      keep[i]=top.f;say(Math.round(100*++done/MAX))}};
+  await Promise.all([one(),one(),one()]);return keep}
 async function checkPhotos(){
-  const b=$('#startBtn');b.disabled=true;go('check');window._stage=0;renderSteps(0);$('#qgrid').innerHTML='';
+  const b=$('#startBtn'),c=$('#contBtn');b.disabled=c.disabled=true;go('check');window._stage=0;renderSteps(0);$('#qgrid').innerHTML='';
+  if(photos.length>MAX){const from=photos,all=[...photos],say=p=>{$('#qmsg').hidden=false;$('#qmsg').textContent=t('picking',p)};say(0);const k=await best(all,say);if(photos!==from||from.length!==all.length){c.disabled=false;return} // changed meanwhile
+    dropped=all.length-k.length;photos=k;addFiles([]);b.disabled=true}
   qc=[];for(const f of photos){try{qc.push({f,...await measure(f),x:await exif(f).catch(()=>null)})}catch(e){qc.push({f,lum:0,sharp:0,err:1})}}
   const ok=qc.filter(q=>!q.err).map(q=>q.sharp).sort((a,b)=>a-b),med=ok[Math.floor(ok.length/2)]||0;
   for(const q of qc){if(q.err)continue;q.dark=q.lum<50;q.blur=!q.dark&&(q.sharp<60||(qc.length>=5&&q.sharp<0.4*med))}
-  showQC();b.disabled=!photos.length}
+  showQC();b.disabled=!photos.length;c.disabled=false}
 function showQC(){
   const nb=qc.filter(q=>q.blur).length,nd=qc.filter(q=>q.dark).length,ne=qc.filter(q=>q.err).length,ok=qc.length-nb-nd-ne;
   $('#nOk').textContent=ok;$('#errBox').hidden=!ne;$('#nErr').textContent=ne;$('#nBlur').textContent=nb;$('#nDark').textContent=nd;
-  const msg=[];if(ok<30)msg.push(t('fewPhotos',ok));if(nb+nd)msg.push(t('flagged'));if(ne)msg.push(t('unreadMsg'));
+  const msg=[];if(dropped)msg.push(t('picked',photos.length+dropped,dropped));if(ok<30)msg.push(t('fewPhotos',ok));if(nb+nd)msg.push(t('flagged'));if(ne)msg.push(t('unreadMsg'));
   $('#qmsg').hidden=!msg.length;$('#qmsg').textContent=msg.join(' ');
   const cm=camHtml(camera(qc));$('#qcam').hidden=!cm;$('#qcam').innerHTML=cm;
   const g=$('#qgrid');if(!g.children.length)qc.forEach(q=>{const w=document.createElement('div');w.className=q.blur||q.dark||q.err?'bad':'';const i=new Image();i.alt='';if(q.err)w.style.cssText='aspect-ratio:1;background:#E7E2D7;border-radius:6px';else{i.src=URL.createObjectURL(q.f);w.appendChild(i)};g.appendChild(w)})}
 function renderSteps(k){$('#steps').innerHTML=t('st').map((s,i)=>`<li><span class="dot ${i<k?'ok':''}"></span><span style="${i<k?'':'color:#5E6864'}">${s}</span></li>`).join('')}
+const autoName=()=>{let n=1;while(projects.some(p=>p.name===t('scanN',n)))n++;return t('scanN',n)};
 $('#contBtn').onclick=async()=>{const b=$('#contBtn');b.disabled=true;
-  const p={id:draft||'p'+Date.now(),name:$('#pname').value.trim()||t('untitled'),n:qc.filter(q=>!q.blur&&!q.dark&&!q.err).length,h:parseFloat($('#ph').value)||null,q:quality,card:$('#pcard').checked,cam:camera(qc.filter(q=>!q.blur&&!q.dark&&!q.err)),...Object.fromEntries(Object.entries(INFO).map(([i,k])=>[k,$('#'+i).value.trim()])),date:new Date().toLocaleDateString(L==='ar'?'ar-SA':'en-GB')};
+  const p={id:draft||'p'+Date.now(),name:$('#pname').value.trim()||autoName(),n:qc.filter(q=>!q.blur&&!q.dark&&!q.err).length,h:parseFloat($('#ph').value)||null,q:quality,card:$('#pcard').checked,cam:camera(qc.filter(q=>!q.blur&&!q.dark&&!q.err)),...Object.fromEntries(Object.entries(INFO).map(([i,k])=>[k,$('#'+i).value.trim()])),date:new Date().toLocaleDateString(L==='ar'?'ar-SA':'en-GB')};
   const was=projects.find(q=>q.id===p.id);projects=[p,...projects.filter(q=>q.id!==p.id)];saveP();if(was)drop(was);draft=p.id;renderList();let kept=true;
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});await idb('readwrite',s=>s.put(photos,p.id))}catch(e){kept=false}
   b.disabled=false;window._stage=1;renderSteps(1);note(kept?t('photosKept',photos.length):t('photosLost'));send(p.id)};
@@ -392,7 +419,7 @@ $$('[data-up]').forEach(b=>b.onclick=async()=>{const p=current,id=p&&p.id,q=b.da
   catch(e){if(e==='gone')return send(id);if(e!=='state')return failed(id,e)} // 'state': it is already being built
   edit(id,{job:p.last});follow(id)});
 const isPrev=p=>!!(p&&p.di&&p.got==='preview');
-const info=p=>[[t('place'),p.place],[t('artist'),p.artist],[t('shot'),p.shot],[t('by'),p.by],[t('hgt'),p.h&&p.h+' cm'],[t('photosUsed'),p.used],...camRows(p.cam)].filter(r=>r[1]);
+const info=p=>[[t('desc'),p.desc],[t('place'),p.place],[t('artist'),p.artist],[t('shot'),p.shot],[t('by'),p.by],[t('hgt'),p.h&&p.h+' cm'],[t('photosUsed'),p.used],...camRows(p.cam)].filter(r=>r[1]);
 const remarks=p=>p.cls?[p.auto!=null?t('autoNote',p.auto):t('mineNote',p.pts,p.accuracy),p.area==null&&p.mesh?t('noHeight'):'',p.used<.9*p.sent?t('partial',p.used,p.sent):'',p.ground===false?t('noGround'):''].filter(Boolean).join(' '):p.note&&p.note[L];
 
 let sel=-1;
@@ -423,28 +450,7 @@ function setTab(dmg){$('#tabDmg').setAttribute('aria-selected',dmg);$('#tabReal'
 $('#tabDmg').onclick=()=>setTab(true);$('#tabReal').onclick=()=>setTab(false);
 const onRep=()=>$('#s-rep').classList.contains('on'),onDmg=()=>onRep()||$('#tabDmg').getAttribute('aria-selected')==='true';
 $('#reset').onclick=()=>pick(sel);
-// samples: the user marks places on the model or uploads a file; the worker trains on them and classifies the whole model
-let labOn=false,labs=[],labKind=0,busy=false;
-const labSay=m=>{$('#labMsg').hidden=!m;$('#labMsg').textContent=m||''};
-function renderLab(){const n=[0,0,0,0,0];labs.forEach(l=>{if(l.v.length)n[l.k]++});
-  $('#labK').innerHTML=t('classes').map((c,i)=>`<button data-lk="${i}" aria-pressed="${i===labKind}"><i style="background:${COLORS[i]}"></i>${c} (${n[i]})</button>`).join('');
-  $('#undo').disabled=busy||!labs.length;$('#run').disabled=busy||n.filter(Boolean).length<2;$('#sfile').disabled=busy;if(three)three.paintLabels()}
-function labMode(on){labOn=on;if(!on)labs=[];$('#lab').hidden=!on;$('#labBtn').hidden=on;labSay('');if(on)setTab(false);renderLab()}
-$('#labBtn').onclick=()=>{if(three)labMode(true)};
-$('#labK').onclick=e=>{const b=e.target.closest('[data-lk]');if(b){labKind=+b.dataset.lk;renderLab()}};
-$('#undo').onclick=()=>{labs.pop();renderLab()};
-function addPatch(e){if(busy)return;const v=three.hit(e);if(v){labs.push({k:labKind,v});labSay('');renderLab()}}
 const work=(m,tr)=>new Promise((ok,no)=>{const w=new Worker('rf.js');w.onmessage=e=>{w.terminate();e.data.err?no(e.data.err):ok(e.data.ok)};w.onerror=e=>{w.terminate();no(e.message||'worker')};w.postMessage(m,tr||[])});
-const labErr=e=>labSay(t('errs')[e]||String(e&&e.message||e));
-$('#sfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!three)return;const cur=current,A=three.g;busy=true;renderLab();labSay(t('reading'));
-  try{const r=await work({buf:await f.arrayBuffer(),P:A.attributes.position.array,I:A.index.array,axes:cur.axes,origin:cur.origin});if(current!==cur||!labOn)return;
-    r.v.forEach((v,k)=>{if(v.length)labs.push({k,v})});labSay(t('fileOk',r.hit,r.points))}catch(x){labErr(x)}finally{busy=false;renderLab()}};
-$('#run').onclick=async()=>{const cur=current,A=three.g,N=A.attributes.position.count,labels=new Uint8Array(N).fill(255);labs.forEach(l=>l.v.forEach(n=>labels[n]=l.k));
-  const has=[0,1,2,3,4].map(k=>labels.includes(k));if(has.filter(Boolean).length<2)return labSay(t('need2'));busy=true;renderLab();labSay(t('running'));
-  try{const r=await work({P:A.attributes.position.array,N:A.attributes.normal.array,C:new Uint8Array(geo.c),I:A.index.array,labels}),id='s'+Date.now(),di=r.di.map((v,k)=>has[k]?v:null);
-    const root=cur.root||cur.name,p={id,cls:id,root,got:cur.got,mesh:cur.mesh,artist:cur.artist,shot:cur.shot,by:cur.by,cam:cur.cam,h:cur.h,used:cur.used,sent:cur.sent,ground:cur.ground,name:root+' – '+t('mine'),place:cur.place,base:cur.base,axes:cur.axes,origin:cur.origin,area:cur.area,di,m2:cur.area==null?null:di.map(v=>v==null?null:v*cur.area/100),f1:r.f1,accuracy:r.accuracy==null?null:+r.accuracy.toFixed(1),pts:labels.reduce((a,v)=>a+(v<5),0),date:new Date().toLocaleDateString(L==='ar'?'ar-SA':'en-GB')};
-    await idb('readwrite',s=>s.put(r.cls,id));projects.unshift(p);saveP();renderList();busy=false;if(current!==cur||!labOn)return;openProject(id);go('rep')}catch(x){busy=false;labErr(x);renderLab()}};
-
 async function show3D(){
   const key=current&&current.di?(current.mesh||current.base||'')+'|'+(current.cls||''):null;
   if(three&&key!=null&&three.key!==key){three.dead();three=null;sel=-1;$('#reset').hidden=true}
@@ -465,14 +471,10 @@ async function show3D(){
     g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(c),3,true));g.setIndex(new THREE.BufferAttribute(new Uint32Array(i),1));g.computeVertexNormals();
     const cv=$('#cv').cloneNode();$('#cv').replaceWith(cv);const r=new THREE.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
     const s=new THREE.Scene();s.background=new THREE.Color(0x1F2624);
-    g.computeBoundingBox();const bb=g.boundingBox,mid=bb.getCenter(new THREE.Vector3()),dim=bb.getSize(new THREE.Vector3()),S=Math.max(dim.x,dim.y,dim.z),D=1.9*Math.max(dim.y,Math.hypot(dim.x,dim.z)),eye=mid.clone().add(new THREE.Vector3(0,.15*S,D));
+    g.computeBoundingBox();const bb=g.boundingBox,mid=bb.getCenter(new THREE.Vector3()),dim=bb.getSize(new THREE.Vector3()),S=Math.max(dim.x,dim.y,dim.z),D=1.85*Math.max(dim.y,Math.hypot(dim.x,dim.z)),eye=mid.clone().add(new THREE.Vector3(0,.127*S,D));
     const cam=new THREE.PerspectiveCamera(40,1,D/100,D*20);cam.position.copy(eye);
     s.add(new THREE.HemisphereLight(0xffffff,0x444444,0.9));const dl=new THREE.DirectionalLight(0xffffff,0.5);dl.position.set(3,6,4);s.add(dl);
-    // vertices within about 10 screen pixels of the tap, on the side facing the user
-    const hit=e=>{const b=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=ray.intersectObject(mesh)[0];if(!h)return null;
-      const R=(10*2*h.distance*Math.tan(cam.fov*Math.PI/360)/b.height)**2,P=g.attributes.position.array,N=g.attributes.normal.array,f=h.face.normal,q=h.point,v=[h.face.a,h.face.b,h.face.c];
-      for(let n=0;n<P.length/3;n++)if((P[3*n]-q.x)**2+(P[3*n+1]-q.y)**2+(P[3*n+2]-q.z)**2<R&&N[3*n]*f.x+N[3*n+1]*f.y+N[3*n+2]*f.z>0)v.push(n);return v};
-    const paintLabels=()=>{const a=colReal.array;a.set(new Uint8Array(geo.c));for(const l of labs)for(const n of l.v)[1,3,5].forEach((j,q)=>a[3*n+q]=parseInt(COLORS[l.k].slice(j,j+2),16));colReal.needsUpdate=true};
+
     const colReal=g.attributes.color,colDmg=new THREE.BufferAttribute(new Uint8Array(d),3,true);
     const lit=new THREE.MeshLambertMaterial({vertexColors:true}),flat=new THREE.MeshBasicMaterial({vertexColors:true});const mesh=new THREE.Mesh(g,lit);s.add(mesh);
     const ctl=new THREE.OrbitControls(cam,r.domElement);
@@ -481,7 +483,7 @@ async function show3D(){
     cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];tip.hidden=true});
     cv.addEventListener('wheel',()=>{tip.hidden=true});
     cv.addEventListener('pointerup',e=>{
-      if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;if(labOn&&!onDmg()){addPatch(e);return}if(!onDmg())return;
+      if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;if(!onDmg())return;
       const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
       ray.setFromCamera(new THREE.Vector2(x/b.width*2-1,1-y/b.height*2),cam);
       const h=ray.intersectObject(mesh)[0];if(!h)return;
@@ -519,12 +521,12 @@ async function show3D(){
       const out=[[colReal,lit],[colDmg,flat]].map(([a,m])=>{g.setAttribute('color',a);mesh.material=m;r.render(s,c2);return cv.toDataURL('image/jpeg',.92)});
       sel=keep;filter();g.setAttribute('color',col);mesh.material=mat;resize();return out};
     const resize=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.zoom=onRep()?.8:1;cam.updateProjectionMatrix();dirty=true};
-    addEventListener('resize',resize);let off=false;three={key,g,hit,paintLabels,dead:()=>{off=true;removeEventListener('resize',resize);ctl.dispose();rt.dispose();r.dispose()},mesh,resize,filter,snap,paint:dmg=>{g.setAttribute('color',dmg?colDmg:colReal);mesh.material=dmg?flat:lit;dirty=true}};filter();three.paint(onDmg());resize();vm.hidden=true;
+    addEventListener('resize',resize);let off=false;three={key,g,dead:()=>{off=true;removeEventListener('resize',resize);ctl.dispose();rt.dispose();r.dispose()},mesh,resize,filter,snap,paint:dmg=>{g.setAttribute('color',dmg?colDmg:colReal);mesh.material=dmg?flat:lit;dirty=true}};filter();three.paint(onDmg());resize();vm.hidden=true;
     (function a(){if(off)return;requestAnimationFrame(a);if(!$('#vw').closest('.scr.on'))return;ctl.update();r.render(s,cam);if(dirty){dirty=false;moved=performance.now()}marks()})();
   loadKey=null;
   }catch(e){if(my!==tok)return;loadKey=null;vm.hidden=false;vm.textContent=typeof e==='string'?e:'Could not load the model: '+e.message}
 }
-window._lab=true;apply();findServer();
+apply();findServer();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
