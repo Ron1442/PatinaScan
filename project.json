@@ -1,0 +1,42 @@
+{
+ "name": "Oval with Points",
+ "place": "Henry Moore · Al-Arbaeen Lake Park, Jeddah",
+ "base": "",
+ "area": 27.1,
+ "di": [
+  52.46,
+  0.9,
+  27.62,
+  16.64,
+  2.38
+ ],
+ "m2": [
+  14.22,
+  0.24,
+  7.49,
+  4.51,
+  0.65
+ ],
+ "f1": [
+  0.93,
+  0.84,
+  0.87,
+  0.87,
+  0.23
+ ],
+ "accuracy": 88.3,
+ "note": {
+  "en": "The top of the statue was not photographed, so it is not included in the area or DI values. The bird droppings / salts value (2.4%) is an upper bound, because the model's precision for this class is low.",
+  "ar": "أعلى التمثال لم يُصوَّر، لذلك لا يدخل في المساحة ولا في قيم DI. نسبة فضلات الطيور والأملاح (2.4%) حد أعلى، لأن دقة النموذج في هذه الفئة منخفضة."
+ },
+ "axes": [
+  1,
+  2,
+  0
+ ],
+ "origin": [
+  0.19802844524383545,
+  0.26160189509391785,
+  1.1238926649093628
+ ]
+}
