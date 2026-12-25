@@ -1,5 +1,5 @@
 // Runs in a worker: reads a samples file, or trains a Random Forest on the user's samples and classifies the whole model.
-const TREES=50,BINS=64,DEPTH=14,MAXPER=2500;
+const TREES=50,BINS=64,DEPTH=14,MAXPER=2500,PERTREE=20000,RINGS=1;
 let seed=1;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
 function neighbours(I,n){const s=new Uint32Array(n+1);for(let f=0;f<I.length;f++)s[I[f]+1]+=2;for(let i=0;i<n;i++)s[i+1]+=s[i];
@@ -21,43 +21,64 @@ function features(P,N,C,nb){const n=P.length/3,F=Array.from({length:20},()=>new 
     h=x*N[3*i]+y*N[3*i+1]+z*N[3*i+2];F[17][i]=1-dot/k;F[18][i]=len?h/len:0}
   F[19]=smooth(F[18].map(Math.abs),nb,2);return F}
 
-function forest(F,rows,Y,K){ // rows: vertex ids, Y: class of each row; balanced bootstrap per tree
+// rows: vertex ids, Y: class of each row. The bootstrap of a tree is balanced, or keeps the natural shares of the classes.
+function forest(F,rows,Y,K,natural){
   const nf=F.length,B=F.map(f=>{const s=Float32Array.from(rows,r=>f[r]).sort();return Float32Array.from({length:BINS-1},(_,i)=>s[Math.floor((i+1)*s.length/BINS)])});
   const bin=(j,v)=>{const b=B[j];let lo=0,hi=b.length;while(lo<hi){const m=lo+hi>>1;if(v>b[m])lo=m+1;else hi=m}return lo};
   const X=F.map((f,j)=>Uint8Array.from(rows,r=>bin(j,f[r]))),by=Array.from({length:K},()=>[]);Y.forEach((y,i)=>by[y].push(i));
   const per=Math.min(MAXPER,Math.max(...by.map(b=>b.length)));
-  const grow=(ids,d)=>{const c=new Float64Array(K);for(const i of ids)c[Y[i]]++;const best=c.indexOf(Math.max(...c));if(d>=DEPTH||ids.length<4||c[best]===ids.length)return{k:best};
+  const grow=(ids,d)=>{const c=new Float64Array(K);for(const i of ids)c[Y[i]]++;const best=c.indexOf(Math.max(...c));const leaf=()=>({k:best,p:c.map(x=>x/ids.length)});if(d>=DEPTH||ids.length<4||c[best]===ids.length)return leaf();
     let top=null;for(let q=0;q<4;q++){const j=Math.floor(rnd()*nf),h=new Float64Array(BINS*K);for(const i of ids)h[X[j][i]*K+Y[i]]++;
       const l=new Float64Array(K);let nl=0;for(let b=0;b<BINS-1;b++){for(let k=0;k<K;k++){l[k]+=h[b*K+k];nl+=h[b*K+k]}const nr=ids.length-nl;if(!nl||!nr)continue;
         let sl=0,sr=0;for(let k=0;k<K;k++){sl+=l[k]**2;sr+=(c[k]-l[k])**2}const s=sl/nl+sr/nr;if(!top||s>top.s)top={s,j,b}}}
-    if(!top)return{k:best};const a=[],z=[];for(const i of ids)(X[top.j][i]<=top.b?a:z).push(i);return{j:top.j,v:B[top.j][top.b],l:grow(a,d+1),r:grow(z,d+1)}};
-  return Array.from({length:TREES},()=>grow(by.flatMap(b=>b.length?Array.from({length:per},()=>b[Math.floor(rnd()*b.length)]):[]),0))}
+    if(!top)return leaf();const a=[],z=[];for(const i of ids)(X[top.j][i]<=top.b?a:z).push(i);return{j:top.j,v:B[top.j][top.b],l:grow(a,d+1),r:grow(z,d+1)}};
+  return Array.from({length:natural?TREES/2:TREES},()=>grow(natural?Array.from({length:PERTREE},()=>Math.floor(rnd()*rows.length)):by.flatMap(b=>b.length?Array.from({length:per},()=>b[Math.floor(rnd()*b.length)]):[]),0))}
 
 const predict=(T,F,i,v)=>{v.fill(0);for(let t of T){while(t.l)t=F[t.j][i]<=t.v?t.l:t.r;v[t.k]++}return v.indexOf(Math.max(...v))};
 
 // Accuracy on places the forest did not learn from: connected labelled places are split into 3 groups, each tested once.
 // A class with a single place is only used for training, so it gets no F1.
-function test(F,labels,nb){const n=labels.length,fold=new Int8Array(n).fill(-1),seen=new Uint8Array(n),places=[[],[],[],[],[]];
+function test(F,labels,nb,know){const n=labels.length,fold=new Int8Array(n).fill(-1),seen=new Uint8Array(n),places=[[],[],[],[],[]];
   for(let i=0;i<n;i++){if(labels[i]>4||seen[i])continue;const p=[i];seen[i]=1;for(let q=0;q<p.length;q++)for(let e=nb.s[p[q]];e<nb.s[p[q]+1];e++){const j=nb.a[e];if(!seen[j]&&labels[j]===labels[i]){seen[j]=1;p.push(j)}}places[labels[i]].push(p)}
   const big=places.map(a=>a.filter(p=>p.length>4).sort((a,b)=>b.length-a.length));big.forEach(a=>{if(a.length>1)a.forEach((p,q)=>p.forEach(i=>fold[i]=q%3))});
   if(big.filter(a=>a.length>1).length<2)return{f1:null,accuracy:null};
   const M=Array.from({length:5},()=>[0,0,0,0,0]),v=new Uint8Array(5);
-  for(let k=0;k<3;k++){const rows=[],Y=[],out=[];for(let i=0;i<n;i++)if(labels[i]<5)fold[i]===k?out.push(i):(rows.push(i),Y.push(labels[i]));if(!out.length)continue;const T=forest(F,rows,Y,5);for(const i of out)M[labels[i]][predict(T,F,i,v)]++}
+  for(let k=0;k<3;k++){const rows=[],Y=[],out=[];for(let i=0;i<n;i++)if(labels[i]<5)fold[i]===k?out.push(i):(rows.push(i),Y.push(labels[i]));if(!out.length)continue;const T=know(rows,Y);for(const i of out)M[labels[i]][predict(T,F,i,v)]++}
   const sum=a=>a.reduce((x,y)=>x+y,0),all=sum(M.map(sum));
   return{accuracy:100*sum(M.map((m,k)=>m[k]))/all,f1:M.map((m,k)=>sum(m)?2*m[k]/(sum(m)+sum(M.map(q=>q[k]))):null)}}
 
 function normals(P,I){const N=new Float32Array(P.length);for(let f=0;f<I.length;f+=3){const[a,b,c]=[3*I[f],3*I[f+1],3*I[f+2]],ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const v of[a,b,c]){N[v]+=x;N[v+1]+=y;N[v+2]+=z}}
   for(let i=0;i<N.length;i+=3){const l=Math.hypot(N[i],N[i+1],N[i+2])||1;N[i]/=l;N[i+1]/=l;N[i+2]/=l}return N}
 
-// ref: another model that is already classified; the forest learns from it instead of from the user's samples
-function classify({P,N,C,I,labels,ref}){seed=1;const n=P.length/3,nb=neighbours(I,n),F=features(P,N||normals(P,I),C,nb),rows=[],Y=[];
-  const lab=ref?ref.labels:labels,per=[[],[],[],[],[]];for(let i=0;i<lab.length;i++)if(lab[i]<5)per[lab[i]].push(i);
-  per.forEach((a,k)=>{const s=ref?Math.max(1,a.length/4000):1;for(let q=0;q<a.length;q+=s){rows.push(a[Math.floor(q)]);Y.push(k)}});
-  const T=forest(ref?features(ref.P,normals(ref.P,ref.I),ref.C,neighbours(ref.I,ref.P.length/3)):F,rows,Y,5),cls=new Uint8Array(n),v=new Uint8Array(5);
-  for(let i=0;i<n;i++)cls[i]=predict(T,F,i,v);
-  const A=[0,0,0,0,0];for(let f=0;f<I.length;f+=3){const[a,b,c]=[I[f],I[f+1],I[f+2]],e=j=>P[3*b+j]-P[3*a+j],g=j=>P[3*c+j]-P[3*a+j];
+function result({P,I},cls){const A=[0,0,0,0,0];for(let f=0;f<I.length;f+=3){const[a,b,c]=[I[f],I[f+1],I[f+2]],e=j=>P[3*b+j]-P[3*a+j],g=j=>P[3*c+j]-P[3*a+j];
     A[cls[b]===cls[c]?cls[b]:cls[a]]+=Math.hypot(e(1)*g(2)-e(2)*g(1),e(2)*g(0)-e(0)*g(2),e(0)*g(1)-e(1)*g(0))}
-  const s=A.reduce((x,y)=>x+y);return{cls,di:A.map(x=>100*x/s),...(ref?{f1:null,accuracy:null}:test(F,labels,nb))}}
+  const s=A.reduce((x,y)=>x+y);return{cls,di:A.map(x=>100*x/s)}}
+
+// the user's samples are on the model itself
+function classify({P,N,C,I,labels,ref,base}){seed=1;const n=P.length/3,nb=neighbours(I,n),F=features(P,N||normals(P,I),C,nb);if(ref)return result({P,I},learned(ref,F,nb));
+  const rows=[],Y=[],cls=new Uint8Array(n),v=new Uint8Array(5);labels.forEach((k,i)=>{if(k<5){rows.push(i);Y.push(k)}});
+  const know=(rows,Y)=>base?joined(base,F,C,rows,Y):forest(F,rows,Y,5),T=know(rows,Y),W=share(T,F,n).map(w=>smooth(w,nb,3));for(let i=0;i<n;i++){let b=0;for(let k=1;k<5;k++)if(W[k][i]>W[b][i])b=k;cls[i]=b}
+  return{...result({P,I},cls),...test(F,labels,nb,know)}}
+// how much of the forest votes for each class, at every place
+function share(T,F,n){const W=Array.from({length:5},()=>new Float32Array(n));for(let i=0;i<n;i++)for(let t of T){while(t.l)t=F[t.j][i]<=t.v?t.l:t.r;for(let k=0;k<5;k++)W[k][i]+=t.p[k]}return W}
+
+// The user's samples together with places of the statue that is already classified. The colours of that statue are first moved to the
+// colours of this object: a straight line per channel through the mean colours of the marked classes. Classes without a sample, and classes that the user renamed, stay out.
+function joined(R,F,C,rows,Y){const n=F[0].length,m=R.labels.length,C2=new Uint8Array(3*m),kinds=[0,1,2,3,4].filter(k=>Y.includes(k)&&!(R.own||[]).includes(k));if(!kinds.length)return forest(F,rows,Y,5);const per=kinds.map(k=>{const a=[];R.labels.forEach((q,i)=>{if(q===k)a.push(i)});return a});
+  for(let c=0;c<3;c++){const x=per.map(a=>a.reduce((s,i)=>s+R.C[3*i+c],0)/a.length),y=kinds.map(k=>{let s=0,q=0;Y.forEach((z,i)=>{if(z===k){s+=C[3*rows[i]+c];q++}});return s/q}),mean=a=>a.reduce((s,v)=>s+v,0)/a.length,mx=mean(x),my=mean(y);
+    const g=Math.min(2,Math.max(.5,x.reduce((s,v,i)=>s+(v-mx)*(y[i]-my),0)/(x.reduce((s,v)=>s+(v-mx)**2,0)||1)));for(let i=0;i<m;i++)C2[3*i+c]=Math.max(0,Math.min(255,my+g*(R.C[3*i+c]-mx)))}
+  const H=features(R.P,normals(R.P,R.I),C2,neighbours(R.I,m)),G=F.map((f,j)=>{const x=new Float32Array(n+m);x.set(f);x.set(H[j],n);return x}),r=[...rows],y=[...Y];
+  kinds.forEach((k,q)=>{const c=2*Y.reduce((s,z)=>s+(z===k),0);for(let i=0;i<c;i++){r.push(n+per[q][Math.floor(rnd()*per[q].length)]);y.push(k)}});return forest(G,r,y,5)}
+
+// Learns from another model that is already classified. Each half of it teaches one forest and tests the other.
+// From that test come five weights that give every class its true share there, so rare classes are neither blown up nor lost.
+function learned(ref,F,nb){const m=ref.labels.length,G=features(ref.P,normals(ref.P,ref.I),ref.C,neighbours(ref.I,m)),side=Uint8Array.from({length:m},(_,i)=>ref.P[3*i]>0);
+  const T=[0,1].map(h=>{const rows=[],Y=[];ref.labels.forEach((k,i)=>{if(side[i]===h&&k<5){rows.push(i);Y.push(k)}});return forest(G,rows,Y,5,true)});
+  const votes=(F,n,nb,use)=>{const W=Array.from({length:5},()=>new Float32Array(n));for(let i=0;i<n;i++)for(const h of use(i))for(let t of T[h]){while(t.l)t=F[t.j][i]<=t.v?t.l:t.r;for(let k=0;k<5;k++)W[k][i]+=t.p[k]}return W.map(w=>smooth(w,nb,RINGS))};
+  const w=[1,1,1,1,1],top=(W,i)=>{let b=0;for(let k=1;k<5;k++)if(W[k][i]*w[k]>W[b][i]*w[b])b=k;return b};
+  const W=votes(G,m,neighbours(ref.I,m),i=>[1-side[i]]),want=[0,0,0,0,0];ref.labels.forEach(k=>want[k]++);
+  for(let q=0;q<60;q++){const got=[1,1,1,1,1];for(let i=0;i<m;i+=3)got[top(W,i)]+=3;for(let k=0;k<5;k++)w[k]*=((want[k]+1)/got[k])**.3}
+  const n=F[0].length,V=votes(F,n,nb,()=>[0,1]);return Uint8Array.from({length:n},(_,i)=>top(V,i))}
 
 function readSamples(buf){ // -> [x,y,z,class,...]; PLY (ascii or binary) or text columns with the class in a named or the last column
   const head=new TextDecoder().decode(buf.slice(0,4000)),out=[];let lines,ix,count=Infinity;
