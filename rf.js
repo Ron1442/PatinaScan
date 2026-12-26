@@ -34,16 +34,18 @@ function forest(F,rows,Y,K,natural){
     if(!top)return leaf();const a=[],z=[];for(const i of ids)(X[top.j][i]<=top.b?a:z).push(i);return{j:top.j,v:B[top.j][top.b],l:grow(a,d+1),r:grow(z,d+1)}};
   return Array.from({length:natural?TREES/2:TREES},()=>grow(natural?Array.from({length:PERTREE},()=>Math.floor(rnd()*rows.length)):by.flatMap(b=>b.length?Array.from({length:per},()=>b[Math.floor(rnd()*b.length)]):[]),0))}
 
-const predict=(T,F,i,v)=>{v.fill(0);for(let t of T){while(t.l)t=F[t.j][i]<=t.v?t.l:t.r;v[t.k]++}return v.indexOf(Math.max(...v))};
 
 // Accuracy on places the forest did not learn from: connected labelled places are split into 3 groups, each tested once.
 // A class with a single place is only used for training, so it gets no F1.
-function test(F,labels,nb,know){const n=labels.length,fold=new Int8Array(n).fill(-1),seen=new Uint8Array(n),places=[[],[],[],[],[]];
+// the marked places of every class: groups of touching vertices with the same label
+function placesOf(labels,nb){const n=labels.length,seen=new Uint8Array(n),places=[[],[],[],[],[]];
   for(let i=0;i<n;i++){if(labels[i]>4||seen[i])continue;const p=[i];seen[i]=1;for(let q=0;q<p.length;q++)for(let e=nb.s[p[q]];e<nb.s[p[q]+1];e++){const j=nb.a[e];if(!seen[j]&&labels[j]===labels[i]){seen[j]=1;p.push(j)}}places[labels[i]].push(p)}
+  return places}
+function test(F,labels,nb,learn){const n=labels.length,fold=new Int8Array(n).fill(-1),places=placesOf(labels,nb);
   const big=places.map(a=>a.filter(p=>p.length>4).sort((a,b)=>b.length-a.length));big.forEach(a=>{if(a.length>1)a.forEach((p,q)=>p.forEach(i=>fold[i]=q%3))});
   if(big.filter(a=>a.length>1).length<2)return{f1:null,accuracy:null};
-  const M=Array.from({length:5},()=>[0,0,0,0,0]),v=new Uint8Array(5);
-  for(let k=0;k<3;k++){const rows=[],Y=[],out=[];for(let i=0;i<n;i++)if(labels[i]<5)fold[i]===k?out.push(i):(rows.push(i),Y.push(labels[i]));if(!out.length)continue;const T=know(rows,Y);for(const i of out)M[labels[i]][predict(T,F,i,v)]++}
+  const M=Array.from({length:5},()=>[0,0,0,0,0]);
+  for(let k=0;k<3;k++){const rows=[],Y=[],out=[];for(let i=0;i<n;i++)if(labels[i]<5)fold[i]===k?out.push(i):(rows.push(i),Y.push(labels[i]));if(!out.length)continue;const{T,judge}=learn(rows,Y),z=[0,0,0,0,0];for(const i of out){z.fill(0);for(let t of T){while(t.l)t=F[t.j][i]<=t.v?t.l:t.r;for(let j=0;j<5;j++)z[j]+=t.p[j]}M[labels[i]][judge(i,j=>z[j])]++}}
   const sum=a=>a.reduce((x,y)=>x+y,0),all=sum(M.map(sum));
   return{accuracy:100*sum(M.map((m,k)=>m[k]))/all,f1:M.map((m,k)=>sum(m)?2*m[k]/(sum(m)+sum(M.map(q=>q[k]))):null)}}
 
@@ -55,10 +57,20 @@ function result({P,I},cls){const A=[0,0,0,0,0];for(let f=0;f<I.length;f+=3){cons
   const s=A.reduce((x,y)=>x+y);return{cls,di:A.map(x=>100*x/s)}}
 
 // the user's samples are on the model itself
-function classify({P,N,C,I,labels,ref,base}){seed=1;const n=P.length/3,nb=neighbours(I,n),F=features(P,N||normals(P,I),C,nb);if(ref)return result({P,I},learned(ref,F,nb));
-  const rows=[],Y=[],cls=new Uint8Array(n),v=new Uint8Array(5);labels.forEach((k,i)=>{if(k<5){rows.push(i);Y.push(k)}});
-  const know=(rows,Y)=>base?joined(base,F,C,rows,Y):forest(F,rows,Y,5),T=know(rows,Y),W=share(T,F,n).map(w=>smooth(w,nb,3));for(let i=0;i<n;i++){let b=0;for(let k=1;k<5;k++)if(W[k][i]>W[b][i])b=k;cls[i]=b}
-  return{...result({P,I},cls),...test(F,labels,nb,know)}}
+function classify({P,N,C,I,labels,ref,base,prev}){seed=1;const n=P.length/3,nb=neighbours(I,n),F=features(P,N||normals(P,I),C,nb);if(ref)return result({P,I},learned(ref,F,nb));
+  const rows=[],Y=[],cls=new Uint8Array(n);labels.forEach((k,i)=>{if(k<5){rows.push(i);Y.push(k)}});
+  const count=placesOf(labels,nb).map(a=>a.length),learn=(rows,Y)=>{const T=base?joined(base,F,C,rows,Y):forest(F,rows,Y,5);return{T,judge:judged(rows,Y,prev,count,T.length)}};
+  const{T,judge}=learn(rows,Y),W=share(T,F,n).map(w=>smooth(w,nb,3));for(let i=0;i<n;i++)cls[i]=judge(i,j=>W[j][i]);
+  rows.forEach((i,q)=>cls[i]=Y[q]);return{...result({P,I},cls),...test(F,labels,nb,learn)}}
+
+// Training improves the map that is already there (prev) instead of starting over. The samples show how often that map is right, and
+// what it says when it is wrong: L[a][j] = chance that it says a where the truth is j. Where it proved reliable it keeps its say; where
+// it did not, the samples decide. A class without samples stays where the map had it, unless the samples contradict it there.
+function judged(rows,Y,prev,count,trees){const S=[0,0,0,0,0],L=Array.from({length:5},()=>[0,0,0,0,0]);rows.forEach((x,q)=>{S[Y[q]]++;L[prev[x]][Y[q]]++});
+  let hit=1.4,all=2;for(let j=0;j<5;j++)if(S[j]){hit+=count[j]*L[j][j]/S[j];all+=count[j]}
+  const right=hit/all,D=Math.min(.85,Math.max(.2,right)),keep=.4*trees*Math.min(1,right/.6);
+  for(let j=0;j<5;j++){const m=S[j]?count[j]:0;for(let a=0;a<5;a++)L[a][j]=((S[j]?m*L[a][j]/S[j]:0)+4*(a===j?D:(1-D)/4))/(m+4)}
+  return(i,vote)=>{const a=prev[i];let b=a,top=-1;for(let j=0;j<5;j++){const v=(S[j]?vote(j)+.02*trees:a===j?keep:0)*L[a][j];if(v>top){top=v;b=j}}return b}}
 // how much of the forest votes for each class, at every place
 function share(T,F,n){const W=Array.from({length:5},()=>new Float32Array(n));for(let i=0;i<n;i++)for(let t of T){while(t.l)t=F[t.j][i]<=t.v?t.l:t.r;for(let k=0;k<5;k++)W[k][i]+=t.p[k]}return W}
 
